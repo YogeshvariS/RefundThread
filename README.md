@@ -1,0 +1,8 @@
+# ProofBox
+
+A buyer was promised a full refund of ₹4,999 but received ₹3,999. Their receipt, support reply and bank confirmation are separate. Can they reconstruct what happened and trace the ₹1,000 discrepancy to its sources?
+
+## Day 1 plan
+Start with a single purchase and a confirmed full refund promise. Sort dated evidence, sum partial refunds in paise and flag discrepancies. Missing evidence must stay visible. A difference is for review and does not establish liability.
+
+Next, validate the scenario with a potential user, prototype local receipt extraction and measure correction rates. Keep manual confirmation before including extracted values. Exclude automatic complaint submission and external document uploads.

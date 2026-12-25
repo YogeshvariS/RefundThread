@@ -1,0 +1,1 @@
+Use synthetic examples only. Keep evidence local. Never commit personal documents, credentials or private logs. Use integer paise and link each event to its source. Run node --test before committing. Record actual decisions and checks in EVIDENCE.md.

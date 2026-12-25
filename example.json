@@ -1,0 +1,4 @@
+[
+  {"date":"2026-12-15","type":"refund","paise":399900,"source":"Synthetic bank entry 2"},
+  {"date":"2026-12-10","type":"promise","paise":499900,"source":"Synthetic seller message 1"}
+]

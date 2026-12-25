@@ -6,3 +6,8 @@ A buyer was promised a full refund of ₹4,999 but received ₹3,999. Their rece
 Start with a single purchase and a confirmed full refund promise. Sort dated evidence, sum partial refunds in paise and flag discrepancies. Missing evidence must stay visible. A difference is for review and does not establish liability.
 
 Next, validate the scenario with a potential user, prototype local receipt extraction and measure correction rates. Keep manual confirmation before including extracted values. Exclude automatic complaint submission and external document uploads.
+
+## Run the synthetic demo
+Use Node.js 22 or later. Run `node review.js` to see the chronological trace and INR 1000.00 difference. Run `node --test` for checks. No packages or network required.
+
+Each example event has a unique source reference, ISO calendar date, type (promise or refund) and positive integer paise. Replace only with synthetic values. This prototype accepts one promise. A negative difference indicates receipts exceed the promise. Unique labels cannot detect the same payment recorded under different names.

@@ -1,19 +1,33 @@
 # RefundThread
 
-Compare your refund promise with the credits you received.
+Compare a seller’s refund promise with the credits you can confirm. See which records support each amount and what still needs review.
 
-A buyer was promised a full refund of ₹4,999 but received ₹3,999. Their receipt, support reply and bank confirmation are separate. Can they reconstruct what happened and trace the ₹1,000 discrepancy to its sources?
+## Run the local examples
 
-## Day 1 plan
-Start with a single purchase and a confirmed full refund promise. Sort dated evidence, sum partial refunds in paise and flag discrepancies. Missing evidence must stay visible. A difference is for review and does not establish liability.
+Use Node.js 22 or later from this folder. No packages, account or network required. All records are fictional.
 
-Next, validate the scenario with a potential user, prototype local receipt extraction and measure correction rates. Keep manual confirmation before including extracted values. Exclude automatic complaint submission and external document uploads.
+```sh
+node demo.js
+node review.js
+node --test
+```
 
-## Run the synthetic demo
-Use Node.js 22 or later. Run `node review.js` to see the chronological trace and INR 1000.00 difference. Run `node --test` for checks. No packages or network required.
+[The case demo](demo.js) replays three [synthetic exercises](docs/research/buyer-cards.md). It pauses the comparison when a bank alert and statement might describe the same transfer. It then **simulates** an explicit buyer decision to link the two records. It never contacts a bank or merchant.
 
-Each example event has a unique source reference, ISO calendar date, type (promise or refund) and positive integer paise. Replace only with synthetic values. This prototype accepts one promise. A negative difference indicates receipts exceed the promise. Unique labels cannot detect the same payment recorded under different names.
+| Example | Expected result |
+| --- | --- |
+| A · Earbuds | A1 and A4 support one ₹3,999 posting. A3 promises ₹4,999. Difference ₹1,000 for review. |
+| B · Keyboard | B5 promises ₹3,200. The ₹3,500 invoice is context. B2 and B4 support one ₹2,600 posting. Difference ₹600 for review. |
+| C · Lamp | The seller initiated the refund. Without a posted credit the difference is unknown. |
 
-## Current checkpoint
+[The original CLI](review.js) still prints INR 1000.00 for the [two-entry fixture](example.json). It assumes pre-confirmed, distinct events and cannot check payment identity. Use [case review](src/domain/review-case.js) for decisions, citations and potential repeats. Both paths use [one calculator](src/domain/reconcile.js) with integer paise and validated dates. A negative difference means confirmed credits exceed the promise. No result establishes liability.
 
-Day 2 verified the CLI and corrected large-amount display precision. The owner approved a focused one-order refund workflow. Browser implementation and user validation are pending. See [project context](PROJECT_CONTEXT.md), [research](docs/competitor-analysis.md), [synthetic exercise](docs/research/buyer-cards.md), [technical experiments](docs/research/technical-feasibility.md) and [evidence log](EVIDENCE.md). RefundThread is the [working product name](docs/research/naming.md). The repository retains its original name, ProofBox.
+## What is ready
+
+The working prototype is command-line only. [Tests](tests/review-case.test.js) cover duplicate review, confirmation, correction, missing proof, removal and the three cases in every input order. Reference matching is a warning heuristic. Different dates, amounts or inconsistent labels can still obscure a duplicate.
+
+The [requirements](docs/PRD.md), [buyer journey and sketches](docs/user-flows.md), [case model](docs/data-model.md) and [architecture](docs/architecture.md) describe the browser plan. Storage, file imports, OCR, report export and user validation are pending. Keep real documents out of this project.
+
+[Project context](PROJECT_CONTEXT.md) · [Research](docs/competitor-analysis.md) · [Evidence log](EVIDENCE.md) · [Roadmap](docs/roadmap.md)
+
+RefundThread is the [working product name](docs/research/naming.md). The repository retains its original name, ProofBox.

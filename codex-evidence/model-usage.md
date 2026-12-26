@@ -15,6 +15,10 @@ Commit times in [daily log](daily-log.md) are Git timestamps, not interaction ti
 
 GPT‑6 family reported by the session environment. Medium effort recommended for a bounded rehearsal and naming screen. Exact selector, actual effort and token counts unavailable. No model switch reported. Codex supplied two examples at the owner's request and verified a [synthetic handout](../output/pdf/shopping-exercise.pdf). This supports study preparation only.
 
+### Day 3 continuation · 26 December 2026
+
+Recommended GPT‑6 with high effort for source identity, user decisions and monetary consistency. The environment identified the GPT‑6 family. Exact selector, effort and token counts remain unavailable. No model switch claimed. [Two regression cases](../tests/review-case.test.js) emerged during review. A test rerun verifies the fixes, without establishing a benefit from any particular reasoning setting.
+
 ## Before the next substantial task
 
 Keep the current model for continuity if available. Use medium for the rehearsal, straightforward fixtures and documentation. Consider high when deciding how conflicting claims, duplicate sources or deletions propagate into the draft. Reserve extra high for genuinely difficult cross-module failures or a critical release review. Low is sufficient for isolated copy edits.

@@ -14,11 +14,11 @@
 
 ## Why keep the calculation separate?
 
-The original two-event CLI is a small, tested calculator for entries already vetted. Reusing its arithmetic avoids a second money implementation. A case needs extra decisions because different records can describe one transfer. The adapter will use event IDs as unique calculator keys and retain the full citation list on each event. Preview and report can resolve those keys without filenames or private paths.
+The original two-event CLI is a small, tested calculator for entries already vetted. Reusing its arithmetic avoids a second money implementation. A case needs extra decisions because different records can describe one transfer. The [case adapter](../src/domain/review-case.js) uses event IDs as unique calculator keys and retains the full citation list on each event. Preview and report can resolve those keys without filenames or private paths.
 
 ## First implementation sequence
 
-1. Exercise a small Node module against A, B and C. Review conflicts and replay corrections without UI or storage. Retain the original no-install CLI.
+1. Implemented the [Node demo](../demo.js) and [case tests](../tests/review-case.test.js) for A, B and C. They exercise conflicts and corrections without UI or storage. The original CLI remains runnable.
 2. Test importing that domain code into a minimal browser build. Keep browser workers, storage and UI outside the calculation. Verify compatibility and maintenance before choosing package versions.
 3. Add a local source review flow and atomic save, then a derived report. Use only synthetic cases. Check requests for evidence transfer, failures under quota pressure, deletion and offline behaviour using the [experiment plan](research/technical-feasibility.md).
 

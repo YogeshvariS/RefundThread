@@ -19,8 +19,8 @@ The financial slice supports `purchase`, `promise`, `initiated` and `refund`. Re
 
 - No confirmed promise or no confirmed credit produces a missing-proof message. Missing proof is distinct from a confirmed balance of zero.
 - Pending promises and credits require explicit review. Two confirmed promises or a credit before the promise need a buyer decision. Keep incompatible entries visible.
-- Compare nonblank transaction references for possible duplicates, trimming outer whitespace and ignoring letter case. Keep punctuation and leading zeros. When an identifier is unavailable, matching amount and day are a reason to ask. Distinct references can support separate same-day credits. These checks cannot identify every duplicate.
-- Only an explicit buyer action links two compatible credits. Preserve both citations on the surviving event. Never silently reconcile contradictory values. After deleting the last citation remove the unsupported event. After partial deletion mark a surviving confirmed event pending.
+- Compare nonblank transaction references for possible duplicates, trimming outer whitespace and ignoring letter case. Keep punctuation and leading zeros. When an identifier is unavailable, matching amount and day are a reason to ask. Distinct references can support separate same-day credits when they cite separate postings. Reusing the same source and location for different credits pauses the comparison. These checks cannot identify every duplicate.
+- Only an explicit buyer action links two compatible credits. Preserve both citations on the surviving event. Never silently reconcile contradictory values. After deleting the last citation remove the unsupported event. After partial deletion mark a surviving confirmed event pending and clear its transaction reference. The current model cannot prove which citation supplied the reference, so check it again against the surviving source.
 - Never persist a derived difference as an independent fact. Recalculate from the snapshot after any decision. Reject malformed snapshots, broken links and unsafe totals.
 
 ## Worked example

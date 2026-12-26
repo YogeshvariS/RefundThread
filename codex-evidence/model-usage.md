@@ -1,0 +1,18 @@
+# Model and effort record
+
+A recommendation describes a suitable choice. An actual setting needs independent support. Record only visible model labels, effort, task times or usage counts. Leave private prompts, conversations and hidden reasoning out. No selector changes were made by Codex in this session.
+
+| Day and task | Actual model evidence | Actual effort and usage | Recommendation and rationale | Result or limitation |
+| --- | --- | --- | --- | --- |
+| 25 Dec 2026 · D1 · scope, prototype and tests | Codex use documented in [original record](../EVIDENCE.md). Exact model unavailable. | Effort, task times and tokens unavailable | No contemporaneous selection rationale available | Two source-linked events and five tests in history. Day 2 rerun only. |
+| 26 Dec · D2 · audit | Codex based on GPT‑6, reported by the session environment. Exact selector variant unverified. | Effort and token count unavailable | GPT‑6, medium recommended during audit for bounded Git and test checks | Verified matching trees, remote visibility and baseline. No independent run transcript from D1. |
+| 26 Dec · D2 · research and technical assessment | Same GPT‑6 family evidence | Effort and token count unavailable | GPT‑6, high recommended for competing product claims, privacy and correctness trade-offs | [Comparison](../docs/competitor-analysis.md) changed the naming recommendation and narrowed scope. No evidence for comparing model performance. |
+| 26 Dec · D2 · formatting fix and documentation | Same GPT‑6 family evidence | Effort and token count unavailable | No separate selection observed. Retained session continuity for one isolated defect and linked records. | Regression reproduced, [tests](../review.test.js) passed after correction. Browser performance and acceptance still unknown. |
+
+Commit times in [daily log](daily-log.md) are Git timestamps, not interaction times or durations. No private transcripts or token estimates substituted for missing measurements.
+
+## Before the next substantial task
+
+Keep the current model for continuity if available. Use medium for the rehearsal, straightforward fixtures and documentation. Consider high when deciding how conflicting claims, duplicate sources or deletions propagate into the draft. Reserve extra high for genuinely difficult cross-module failures or a critical release review. Low is sufficient for isolated copy edits.
+
+When the selector is visible, the owner can read the model label and reasoning effort before the task, change effort manually if useful, then share just those labels. Record whether they changed, why, and the observed result with a test or artifact. No need to share an account screen. Do not retroactively assign settings to earlier work.

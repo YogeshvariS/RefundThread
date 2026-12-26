@@ -11,3 +11,7 @@ Next, validate the scenario with a potential user, prototype local receipt extra
 Use Node.js 22 or later. Run `node review.js` to see the chronological trace and INR 1000.00 difference. Run `node --test` for checks. No packages or network required.
 
 Each example event has a unique source reference, ISO calendar date, type (promise or refund) and positive integer paise. Replace only with synthetic values. This prototype accepts one promise. A negative difference indicates receipts exceed the promise. Unique labels cannot detect the same payment recorded under different names.
+
+## Current checkpoint
+
+Day 2 verified the CLI and corrected large-amount display precision. The browser workflow remains a proposal. See [project context](PROJECT_CONTEXT.md), [research](docs/competitor-analysis.md), [synthetic exercise](docs/research/buyer-cards.md), [technical experiments](docs/research/technical-feasibility.md) and [evidence log](EVIDENCE.md). ProofBox is a working name.

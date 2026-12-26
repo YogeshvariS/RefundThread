@@ -1,0 +1,40 @@
+# Daily development log
+
+Use this as an index into [EVIDENCE.md](../EVIDENCE.md), [model observations](model-usage.md), [capability evidence](capability-matrix.md) and the [internal scorecard](scorecard.md). Dates and Git times below are local to the project, UTC+05:30. No private prompts or transcripts are stored.
+
+## 25 December 2026 · Day 1 · reconstructed on Day 2
+
+**Objective and constraints.** Investigate whether a buyer can trace an apparent refund difference using only dated synthetic records. The original prompt, task timings, exact model, effort, tokens and human review details are unavailable. This summary is based on tracked content and current history.
+
+| Time and reachable commit | Stage and verifiable work |
+| --- | --- |
+| 20:35:57 · [63ca3da](https://github.com/YogeshvariS/ProofBox/commit/63ca3dad1c7c176351ccd2c146e5e0356ee553dc) | Understand, Plan. README and AGENTS defined the hypothetical problem and privacy boundaries. |
+| 20:37:33 · [6e171a7](https://github.com/YogeshvariS/ProofBox/commit/6e171a7106dd1253622db77ab24eeea1e50b76e9) | Build, Test, Document. Added review.js, review.test.js, example.json and EVIDENCE.md. Updated README. Manual inputs kept OCR uncertainty separate from integer reconciliation. |
+| 21:21:38 · [999391a](https://github.com/YogeshvariS/ProofBox/commit/999391acf52f3dbc802ac6f5eee6db2aab125c73) | Document. Updated the evidence reference after email anonymization, per commit subject. |
+
+Five test definitions and the demo commands exist. The original log states expected output. The handoff reports success, but the independently observed run belongs to Day 2. No interviews or browser release established.
+
+## 26 December 2026 · Day 2
+
+**Owner direction, summarized.** Restore the baseline, keep work local, verify requirements, investigate substitutes and feasibility, and review positioning before a full UI. The owner supplied the scenario, provisional dates and privacy constraints. No new human validation or product approval recorded.
+
+### Audit, Review, Build and Test
+
+- Windows with PowerShell 7.7.0, Node v26.15.0, npm 11.21.3, Git 2.56.1.windows.2 and Python 3.15.3. All six baseline files read. Local main clean and matched origin/main at 999391a. GitHub read-only metadata showed a public repository with the same main revision.
+- `git log --all --stat`, `git show -s --format="%h %P %T %aI %s" 397aa0e 63ca3da d953765 6e171a7`, `git branch --all --contains` for both older IDs and `git diff --exit-code` for each pair verified the two handoff objects. No current branch contained those old IDs. Each pair had identical tree IDs. `git fsck --no-reflogs --no-dangling` printed no diagnostics. Preserve reachable history and use the current links above.
+- `node review.js` showed INR 4999.00 promised, INR 3999.00 received and INR 1000.00 for review. `node --test` passed 5/5 at baseline. Only two dated money records exist. There is no six-event case, document viewer or confirmation UI.
+- In-memory probes found that different labels on identical credits yield −299900 paise for the example. A pre-promise date and extra currency or confirmation fields did not block calculation. Only supply pre-reviewed inputs. Add validation before any import.
+- Found a display rounding error near the safe integer limit. First regression run was **6 passed, 1 failed**. Replaced decimal division with [exact digit formatting](../format-inr.js), connected it to [CLI output](../review.js) and added [coverage](../review.test.js) for precision, negative differences and invalid values. Retest **8 passed, 0 failed** and 40,000 separate BigInt comparisons matched. No comparison API change. [Findings](../EVIDENCE.md) recorded. Local commit `abc9017` at 13:46:59. Rubric focus on engineering craft, lifecycle and capability fit.
+
+### Understand and early Plan
+
+- Reviewed government data, vendor pages, policies, developer listings and library docs. [13-product matrix](../docs/competitor-analysis.md) shows real overlap with trackers and document tools. Proposed a [source-by-source refund explanation](../docs/problem-statement.md) for [online buyers](../docs/personas.md). Avoid treating a generic AI letter or local storage alone as the differentiator. Keep the repository name until an outward name is chosen.
+- Created [cards](../docs/research/buyer-cards.md), [protocol](../docs/research/validation-plan.md), [success criteria](../docs/success-criteria.md) and [technical experiments](../docs/research/technical-feasibility.md). A Node assertion loop on manually selected inputs passed A3/A4, B5/B2 and C2 with differences 100000, 60000 and null. This is an answer-key check only. No field study, benchmark or trial.
+- Seven research documents passed local Markdown checks. `node --test` passed 8/8 before local commit `2a5418b` at 13:54:23 including the evidence update. Rubric focus on originality, lifecycle and capability fit.
+
+### Document and handoff
+
+- Public research access to the submission form failed. Read the form in the browser without entering data and updated [competition requirements](../docs/competition-checklist.md), including one file up to 10 MB. The exact workshop and cutoff remain unresolved. No submission, screenshot, deployment, publication or push.
+- Added [project context](../PROJECT_CONTEXT.md), [roadmap](../docs/roadmap.md), this log, [model usage](model-usage.md), [capabilities](capability-matrix.md), [scorecard](scorecard.md) and [.gitignore](../.gitignore). Updated [instructions](../AGENTS.md), [README](../README.md) and [evidence](../EVIDENCE.md). Check the introducing commit with `git log -1 --diff-filter=A --format="%h %cI %s" -- PROJECT_CONTEXT.md`. Use `git show abc9017` and `git show 2a5418b` for the earlier local changes. Avoid public links to unpushed commits.
+- Rubric focus on lifecycle and model discipline. Internal readiness baseline **27/100**. Runtime reports GPT‑6 family. Exact selector, effort and task usage unavailable. The recommendations in [model usage](model-usage.md) are separate.
+- On the planned research day. Next session should confirm attendance, decide whether to focus on one-order refunds and test a different outward name, then rehearse the buyer task and model source corrections. No external actions authorized. Public release, automation runs, direct browser tests and final evidence upload remain open.

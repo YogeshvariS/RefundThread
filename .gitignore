@@ -1,0 +1,22 @@
+# Never place personal records in the repository, even in ignored folders.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+/private/
+/local-evidence/
+/uploads/
+/exports/
+/codex-evidence/private/
+
+# Generated output and browser test artifacts
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.DS_Store
+Thumbs.db

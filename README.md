@@ -1,4 +1,6 @@
-# ProofBox
+# RefundThread
+
+Compare your refund promise with the credits you received.
 
 A buyer was promised a full refund of ₹4,999 but received ₹3,999. Their receipt, support reply and bank confirmation are separate. Can they reconstruct what happened and trace the ₹1,000 discrepancy to its sources?
 
@@ -14,4 +16,4 @@ Each example event has a unique source reference, ISO calendar date, type (promi
 
 ## Current checkpoint
 
-Day 2 verified the CLI and corrected large-amount display precision. The browser workflow remains a proposal. See [project context](PROJECT_CONTEXT.md), [research](docs/competitor-analysis.md), [synthetic exercise](docs/research/buyer-cards.md), [technical experiments](docs/research/technical-feasibility.md) and [evidence log](EVIDENCE.md). ProofBox is a working name.
+Day 2 verified the CLI and corrected large-amount display precision. The owner approved a focused one-order refund workflow. Browser implementation and user validation are pending. See [project context](PROJECT_CONTEXT.md), [research](docs/competitor-analysis.md), [synthetic exercise](docs/research/buyer-cards.md), [technical experiments](docs/research/technical-feasibility.md) and [evidence log](EVIDENCE.md). RefundThread is the [working product name](docs/research/naming.md). The repository retains its original name, ProofBox.

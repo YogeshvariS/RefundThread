@@ -1,6 +1,6 @@
 # Which refund credits can I explain?
 
-**Proposed positioning for review, Day 2.** Help an Indian online shopper compare a written refund promise with posted credits, check the source of every amount and prepare a factual follow-up on their device.
+**Focused MVP approved by the owner on 26 December 2026.** Help an Indian online shopper compare a written refund promise with posted credits, check the source of every amount and prepare a factual follow-up on their device.
 
 ## The decision a buyer faces
 
@@ -30,7 +30,7 @@ Example draft for the original pair
 
 > Your 10 December message [E5] confirmed a refund of ₹4,999. I can identify a credit of ₹3,999 on 15 December [E6]. Could you explain the ₹1,000 difference or share the reference for any additional credit?
 
-## Scope recommendation
+## Agreed scope and indicative estimates
 
 | Decision | Benefit and trade-off | Rough solo effort and upkeep | Evidence it produces |
 | --- | --- | --- | --- |

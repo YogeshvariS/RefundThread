@@ -1,11 +1,11 @@
 # Delivery plan
 
-26 December 2026. Day 1 was 25 December. Internal target **20 January 2027**. Confirm the workshop day and cutoff using the [checklist](competition-checklist.md). Dates below are planning ranges, not completion claims. Replan if the organizer window is earlier. Tests, review and documentation recur throughout.
+26 December 2026. Day 1 was 25 December. Internal target **20 January 2027**. The owner confirmed the 24 December workshop. Check the exact cutoff using the [checklist](competition-checklist.md). Dates below are planning ranges, not completion claims. Replan if the organizer window is earlier. Tests, review and documentation recur throughout.
 
 | Days and dates | Lifecycle emphasis | Deliverable and exit check | Status |
 | --- | --- | --- | --- |
 | 1 · 25 Dec | Understand, Plan, Build, Test | Hypothetical complaint, privacy rules, deterministic two-record example, five tests | Artifacts in history. Day 2 rerun verified the baseline. |
-| 2–3 · 26–27 Dec | Understand, Review, Document | [Compare alternatives](competitor-analysis.md), assess naming and feasibility, run a synthetic rehearsal and gather problem evidence | Desk review and precision fix done. Owner review, rehearsal and interviews pending. |
+| 2–3 · 26–27 Dec | Understand, Review, Document | [Compare alternatives](competitor-analysis.md), assess naming and feasibility, run a synthetic rehearsal and gather problem evidence | MVP approved. Day 3 work started on 26 Dec. Guided examples completed, buyer study pending. |
 | 4–5 · 28–29 Dec | Plan | Short PRD, manual path and error states, source/event model, privacy boundaries, wireframes and stack experiment. Review desktop and mobile journey before full UI. | Planned |
 | 6–8 · 30 Dec–1 Jan | Build, Test, Automate | Reuse the tested rules for one case, manual source entry, preview, save/delete and reset. Start repeatable checks for domain regressions. | Planned |
 | 9–12 · 2–5 Jan | Build, Test, Review | Bound local image and PDF processing, correct candidates and retain citations. Measure [extraction gates](research/technical-feasibility.md) on synthetic inputs. | Conditional on reliable manual path |
@@ -16,10 +16,10 @@
 | 25–27 · 18–20 Jan | Ship, Document | Reproduce from a clean checkout, obtain authorization for publication, verify accessible release or URL, package evidence within form limit. Submit only with owner authorization. | Planned |
 | 21–24 Jan | Contingency only | Verify receipt, correct release blockers if permitted. Never rely on the last day. | Provisional |
 
-## Next session
+## Current priorities
 
-1. Review the local-only, one-order direction and naming options. Record the owner's decision and the attendance date if verified.
-2. Rehearse [Card B](research/buyer-cards.md#card-b---keyboard---order-b) and [Card C](research/buyer-cards.md#card-c---lamp---order-c), then arrange opt-in discovery with the owner. If no participants are available, keep assumptions explicit and continue reversible planning.
+1. Keep the approved one-order direction. Compare [two name candidates](research/naming.md) after the unbranded buyer task.
+2. Use the [volunteer script](research/validation-plan.md) with one consenting buyer. Show A, then C. If no participants are available, keep assumptions explicit and continue reversible planning.
 3. Sketch the source review and unknown state. Define which confirmed fields the current domain function may receive. Prioritize a fixture for one transfer shown by two records.
 4. Select the smallest compatible browser tooling after verifying exact versions, licenses and mobile support. Save the first network and storage experiments for a bounded prototype.
 

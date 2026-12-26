@@ -1,12 +1,12 @@
-# ProofBox · resume here
+# RefundThread · ProofBox repository
 
-**26 December 2026 · Day 2 · Understand and early Plan.** Independent solo entry for the GeeksforGeeks × OpenAI Build with Codex challenge. Project began 25 December 2026. Keep ShopLedger, its code and evidence separate. [Session rules](AGENTS.md) apply.
+**26 December 2026 · Day 3 work started early · Understand and early Plan.** Independent solo entry for the GeeksforGeeks × OpenAI Build with Codex challenge. Project began 25 December 2026. Keep ShopLedger, its code and evidence separate. [Session rules](AGENTS.md) apply.
 
-## The next decision
+## Scope agreed, validation in progress
 
-Review the [proposed refund journey](docs/problem-statement.md) and [13-product comparison](docs/competitor-analysis.md) with the owner. Focus on an Indian online buyer with a written promise and posted INR credits. The proposed experience lets them check the source of each term, correct an entry and prepare a neutral message. Existing tools already track partial refunds or generate evidence packs. The value of combining these steps locally is **untested**.
+The owner approved the [focused MVP](docs/problem-statement.md) after the [13-product comparison](docs/competitor-analysis.md). Start with one Indian online purchase, one written refund promise and user-confirmed INR credits. The proposed experience lets them check the source of each term, correct an entry and prepare a neutral message. Existing tools already track partial refunds or generate evidence packs. The value of combining these steps locally is **untested**.
 
-ProofBox is a working name. Two receipt and warranty products already use it. Consider a new outward name such as PaiseTrace after checks. No renaming approved. Start with [synthetic buyer cards](docs/research/buyer-cards.md) and a [validation plan](docs/research/validation-plan.md). Confirm scope and review the main journey before full interface work.
+Use **RefundThread** as the working product name. The owner is open to renaming and invited a professional selection. [Naming rationale and test](docs/research/naming.md) explain the choice and fallback. Keep the repository named ProofBox. Public brand clearance is outstanding. Review the main journey before full interface work.
 
 ## What runs today
 
@@ -18,6 +18,6 @@ ProofBox is a working name. Two receipt and warranty products already use it. Co
 ## Resume checklist
 
 1. Run `git status -sb` and `git log -5 --oneline`. Read [EVIDENCE.md](EVIDENCE.md), the [daily log](codex-evidence/daily-log.md) and [roadmap](docs/roadmap.md). Check progress against the [scorecard](codex-evidence/scorecard.md).
-2. Confirm actual attendance date. The rule is one month from the workshop. 24 Dec is assumed, so 24 Jan 2027 is provisional. Aim for 20 Jan internally. See [submission fields and evidence file limit](docs/competition-checklist.md).
-3. Next milestone is a reviewed scope and synthetic walkthrough. Test price vs promise, duplicated notifications, initiation vs posting and loss of proof. Revisit [success criteria](docs/success-criteria.md) before finalizing a stack.
+2. The owner confirmed workshop attendance on 24 December 2026. One calendar month points to 24 January 2027. The exact cutoff remains unverified. Aim for 20 January internally. See [submission fields and evidence file limit](docs/competition-checklist.md).
+3. Codex walked the owner through [Cards B and C](docs/research/buyer-cards.md) using worked examples. Start [buyer discovery](docs/research/validation-plan.md) with one consenting volunteer. Use Card A, then C. Test names only after the tasks. Revisit [success criteria](docs/success-criteria.md) before finalizing a stack.
 4. Log the [model and effort](codex-evidence/model-usage.md) actually observable, [useful capabilities](codex-evidence/capability-matrix.md), decisions, checks and outcomes. Recommendations are separate from actuals. Close each session with current limitations and owner decisions.

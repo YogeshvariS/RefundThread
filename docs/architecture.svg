@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1090" height="366" viewBox="0 0 1090 366" role="img" aria-labelledby="title desc">
+  <title id="title">Proposed local case review</title>
+  <desc id="desc">Sources feed buyer review. Only checked entries enter calculation. If proof is missing, review stays open. The buyer controls export.</desc>
+  <style>
+    text {font:15px 'Segoe UI',Arial,sans-serif;fill:#203941}
+    .heading {font-size:19px;font-weight:700}
+    .label {font-size:13px;letter-spacing:1.5px;font-weight:700;fill:#09665c}
+    .panel {fill:white;stroke:#c8d8d5}
+    .arrow {fill:none;stroke:#137366;stroke-width:2;marker-end:url(#tip)}
+  </style>
+  <defs><marker id="tip" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3"><path d="M0 0L6 3L0 6Z" fill="#137366"/></marker></defs>
+  <rect width="1090" height="366" rx="12" fill="#eff5f4"/>
+  <text x="28" y="39" class="label">PROPOSED FLOW   /   ON THE BUYER’S DEVICE</text>
+  <g transform="translate(28 66)">
+    <rect class="panel" width="218" height="129" rx="10"/>
+    <text x="17" y="36" class="heading">Sources</text>
+    <text x="17" y="72">Manual entries first</text>
+    <text x="17" y="99">Local extraction later</text>
+  </g>
+  <g transform="translate(296 66)">
+    <rect class="panel" width="222" height="129" rx="10"/>
+    <text x="17" y="36" class="heading">Buyer review</text>
+    <text x="17" y="72">Check, correct or exclude</text>
+    <text x="17" y="99">Link related records</text>
+  </g>
+  <g transform="translate(568 66)">
+    <rect width="222" height="129" rx="10" fill="#d5efe8"/>
+    <text x="17" y="36" class="heading">Comparison</text>
+    <text x="17" y="72">One promise</text>
+    <text x="17" y="99">Confirmed credits only</text>
+  </g>
+  <g transform="translate(840 66)">
+    <rect class="panel" width="222" height="129" rx="10"/>
+    <text x="17" y="36" class="heading">Report preview</text>
+    <text x="17" y="72">Claims cite their sources</text>
+    <text x="17" y="99">Buyer chooses to export</text>
+  </g>
+  <path class="arrow" d="M246 131H288"/><path class="arrow" d="M518 131H560"/><path class="arrow" d="M790 131H832"/>
+  <path class="arrow" d="M680 195V243H408V203"/>
+  <text x="543" y="269" text-anchor="middle">If proof is missing or conflicting, return to review.</text>
+  <path d="M28 294H1062" stroke="#c8d8d5"/>
+  <text x="28" y="334" class="label">LOCAL STORAGE</text>
+  <text x="205" y="334">Save sources and review decisions together. Recompute the result after any change.</text>
+</svg>

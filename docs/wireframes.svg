@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1232" height="746" viewBox="0 0 1232 746" role="img" aria-labelledby="title description">
+  <title id="title">RefundThread buyer journey sketches</title>
+  <desc id="description">Desktop review compares two records for transfer A15. Once linked, the difference is 1,000 rupees. A phone example shows no difference without a posted credit.</desc>
+  <style>
+    text {font-family:'Segoe UI',Arial,sans-serif;font-size:15px;fill:#19313c}
+    .label {font-weight:700;font-size:12px;letter-spacing:1.4px;fill:#426268}
+    .bold {font-weight:700}
+    .title {font-size:23px;font-weight:700}
+    .small {font-size:13px;fill:#48616d}
+    .link {fill:#00665b;font-weight:600}
+    .white {fill:white;font-weight:600}
+    .amber {fill:#805006;font-weight:600}
+    .line {stroke:#d7e1e2}
+    .paper {fill:#fff;stroke:#cddbdc}
+  </style>
+  <rect width="1232" height="746" fill="#edf3f2"/>
+  <text x="36" y="38" class="label">01   /   DESKTOP     •     REVIEW A POSSIBLE DUPLICATE</text>
+  <rect x="36" y="57" width="778" height="462" rx="16" class="paper"/>
+  <rect x="58" y="78" width="27" height="27" rx="8" fill="#00665b"/>
+  <path d="M65 98v-9a5 5 0 0 1 10 0v4a2.5 2.5 0 0 0 5 0v-7" stroke="#fff" fill="none" stroke-width="2.4" stroke-linecap="round"/>
+  <text x="94" y="97" class="bold">RefundThread</text>
+  <text x="788" y="96" class="small" text-anchor="end">Synthetic example   /   Order A</text>
+  <path d="M36 124H814M315 124V519" class="line"/>
+  <text x="59" y="165" class="title">Wireless earbuds</text>
+  <text x="59" y="196" class="small">10–16 December 2026</text>
+  <path d="M66 237V441" stroke="#a8c7c2" stroke-width="2"/>
+  <circle cx="66" cy="240" r="5" fill="#00665b"/>
+  <text x="86" y="243" class="bold">Refund promised</text>
+  <text x="86" y="266" class="small">10 Dec   ·   ₹4,999   ·   A3</text>
+  <rect x="51" y="303" width="247" height="86" rx="10" fill="#fff4db"/>
+  <circle cx="66" cy="328" r="5" fill="#ac6800"/>
+  <text x="86" y="333" class="amber">Check two records</text>
+  <text x="86" y="358" class="small">15 Dec   ·   A1 and A4</text>
+  <circle cx="66" cy="441" r="5" fill="#739096"/>
+  <text x="86" y="445" class="bold">Further refund initiated</text>
+  <text x="86" y="470" class="small">16 Dec   ·   ₹1,000   ·   A5</text>
+  <text x="342" y="166" class="title">Are these the same credit?</text>
+  <text x="342" y="196">Both records show bank reference A15.</text>
+  <g transform="translate(342 223)">
+    <rect width="446" height="76" rx="10" class="paper"/>
+    <text x="17" y="29" class="bold">A1   Bank notification</text>
+    <text x="17" y="55" class="small">15 Dec   ·   Posted   ·   Ref A15</text>
+    <text x="426" y="43" text-anchor="end" class="bold">₹3,999</text>
+  </g>
+  <g transform="translate(342 308)">
+    <rect width="446" height="76" rx="10" class="paper"/>
+    <text x="17" y="29" class="bold">A4   Account activity</text>
+    <text x="17" y="55" class="small">15 Dec   ·   Posted   ·   Ref A15</text>
+    <text x="426" y="43" text-anchor="end" class="bold">₹3,999</text>
+  </g>
+  <text x="342" y="415" class="small">Review these records before comparing amounts.</text>
+  <rect x="342" y="442" width="194" height="48" rx="9" fill="#00665b"/>
+  <text x="439" y="472" text-anchor="middle" class="white">Link as one credit</text>
+  <text x="561" y="472" class="link">Check details</text>
+  <text x="785" y="472" class="small" text-anchor="end">Later</text>
+  <text x="36" y="558" class="label">02   /   AFTER THE BUYER LINKS BOTH RECORDS</text>
+  <rect x="36" y="577" width="778" height="135" rx="15" class="paper"/>
+  <text x="61" y="617" class="small">Seller promised</text>
+  <text x="61" y="653" class="title">₹4,999</text>
+  <text x="61" y="682" class="link">A3</text>
+  <text x="246" y="653" class="title">−</text>
+  <text x="301" y="617" class="small">One posted credit</text>
+  <text x="301" y="653" class="title">₹3,999</text>
+  <text x="301" y="682" class="link">A1 and A4</text>
+  <text x="493" y="653" class="title">=</text>
+  <rect x="545" y="591" width="253" height="107" rx="10" fill="#e1f3ee"/>
+  <text x="565" y="617" class="small">Difference for review</text>
+  <text x="565" y="653" class="title">₹1,000</text>
+  <text x="565" y="682" class="link">Review follow-up →</text>
+  <text x="850" y="38" class="label">03   /   MOBILE     •     MISSING PROOF</text>
+  <rect x="850" y="57" width="346" height="655" rx="28" class="paper"/>
+  <text x="874" y="101" class="link">‹   Cases</text>
+  <text x="1172" y="101" class="small" text-anchor="end">Example C</text>
+  <path d="M850 124H1196" class="line"/>
+  <text x="874" y="167" class="title">Table lamp</text>
+  <text x="874" y="194" class="small">8–13 December 2026</text>
+  <rect x="870" y="218" width="306" height="147" rx="12" fill="#fff4db"/>
+  <text x="887" y="250" class="amber">Payment confirmation missing</text>
+  <text x="887" y="281">The seller started the refund.</text>
+  <text x="887" y="304">Check your bank for a posted</text>
+  <text x="887" y="327">credit before comparing amounts.</text>
+  <text x="874" y="406" class="label">YOUR RECORDS</text>
+  <text x="874" y="443" class="bold">C1   Invoice</text>
+  <text x="1172" y="443" class="small" text-anchor="end">8 Dec</text>
+  <text x="874" y="466" class="small">Paid ₹1,800</text>
+  <path d="M874 481H1172M874 555H1172" class="line"/>
+  <text x="874" y="516" class="bold">C2   Seller email</text>
+  <text x="1172" y="516" class="small" text-anchor="end">11 Dec</text>
+  <text x="874" y="539" class="small">Refund promised   ·   ₹1,800</text>
+  <text x="874" y="588" class="bold">C3   Seller email</text>
+  <text x="1172" y="588" class="small" text-anchor="end">13 Dec</text>
+  <text x="874" y="611" class="small">Refund initiated   ·   ₹1,800</text>
+  <rect x="874" y="639" width="298" height="47" rx="9" fill="#00665b"/>
+  <text x="1023" y="668" class="white" text-anchor="middle">Add a payment record</text>
+</svg>

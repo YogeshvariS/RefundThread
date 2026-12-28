@@ -8,9 +8,9 @@ Use this as an index into [EVIDENCE.md](../EVIDENCE.md), [model observations](mo
 
 | Time and reachable commit | Stage and verifiable work |
 | --- | --- |
-| 20:35:57 · [63ca3da](https://github.com/YogeshvariS/ProofBox/commit/63ca3dad1c7c176351ccd2c146e5e0356ee553dc) | Understand, Plan. README and AGENTS defined the hypothetical problem and privacy boundaries. |
-| 20:37:33 · [6e171a7](https://github.com/YogeshvariS/ProofBox/commit/6e171a7106dd1253622db77ab24eeea1e50b76e9) | Build, Test, Document. Added review.js, review.test.js, example.json and EVIDENCE.md. Updated README. Manual inputs kept OCR uncertainty separate from integer reconciliation. |
-| 21:21:38 · [999391a](https://github.com/YogeshvariS/ProofBox/commit/999391acf52f3dbc802ac6f5eee6db2aab125c73) | Document. Updated the evidence reference after email anonymization, per commit subject. |
+| 20:35:57 · [63ca3da](https://github.com/YogeshvariS/RefundThread/commit/63ca3dad1c7c176351ccd2c146e5e0356ee553dc) | Understand, Plan. README and AGENTS defined the hypothetical problem and privacy boundaries. |
+| 20:37:33 · [6e171a7](https://github.com/YogeshvariS/RefundThread/commit/6e171a7106dd1253622db77ab24eeea1e50b76e9) | Build, Test, Document. Added review.js, review.test.js, example.json and EVIDENCE.md. Updated README. Manual inputs kept OCR uncertainty separate from integer reconciliation. |
+| 21:21:38 · [999391a](https://github.com/YogeshvariS/RefundThread/commit/999391acf52f3dbc802ac6f5eee6db2aab125c73) | Document. Updated the evidence reference after email anonymization, per commit subject. |
 
 Five test definitions and the demo commands exist. The original log states expected output. The handoff reports success, but the independently observed run belongs to Day 2. No interviews or browser release established.
 
@@ -57,3 +57,7 @@ The owner deferred the exercise until 27 December and requested continued local 
 - Original demo unchanged at INR 1000.00. New demo produced INR 1000.00, INR 600.00 and an unknown difference. `node --test` passed 26/26. No new dependencies. Checked local documentation links and Git diffs. No push.
 - [Model record](model-usage.md) separates recommended high effort from unavailable selector metadata. [Internal score](scorecard.md) increased from 27 to 30. Two lifecycle points for a traceable plan and review, one craft point for tested source identity handling. No change for user validation or shipping.
 - Next, review aggregate volunteer results when available. Test the sketches against confusion points and try a small browser integration before selecting packages. The 20 January internal target is unchanged.
+
+## 28 December 2026 · Day 4 · Review and Document
+
+The owner finalized [RefundThread](../docs/research/naming.md). Renamed the GitHub repository and moved the checkout, including its Git history, to the matching folder. [Verification and recovery details](../EVIDENCE.md) cover the Windows folder lock, all nine original commits, the 26 passing tests and both demos. The [score](scorecard.md) stays at 30/100. The next product priority is still the [unbranded buyer exercise](../docs/research/validation-plan.md).

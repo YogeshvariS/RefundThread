@@ -48,5 +48,5 @@ Remove dashboards, search across many cases, reminders, automated filing, legal 
 
 - A folder and calculator may suffice. Measure errors, source lookup and time against that alternative. If only writing matters, reassess a space already served by drafting tools.
 - Store credit, coupons, fees and reversals can explain differences. Surface outside-scope records separately and ask for clarification. Never net them into confirmed INR credits automatically.
-- A dispute may be a one-off task. Avoid an assumed subscription business. Test whether participants voluntarily keep a summary. Brand confusion is high enough to justify a rename review.
+- A dispute may be a one-off task. Avoid an assumed subscription business. Test whether participants voluntarily keep a summary. The [name review](research/naming.md) identified similar products. Check whether buyers understand what RefundThread does.
 - Users may assume “local” means permanent or encrypted. Explain browser-profile access, clearing data and downloaded copies. An exported report can itself disclose sensitive details.

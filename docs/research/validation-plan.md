@@ -21,7 +21,7 @@ Use the [unbranded two-page handout](../../output/pdf/shopping-exercise.pdf) for
 - **Minutes 2–4.** Show only A to the first volunteer. “Please write two sentences to the seller, using the record labels. You can use a calculator. Tell me when you’re done.” Start the timer when the records are visible. If they ask for help, ask what they would usually do and note any hint you provide.
 - **Minutes 4–6.** “Which records did you use? Which part took the most thought?” Then show C alone. “What can you confirm here? What would you ask next?” Keep answers private. Defer feedback until both tasks are finished.
 - **Minutes 6–8.** Ask what they would do with the message and what they would hesitate to share. Record broad categories only.
-- **Minutes 8–10.** If they are willing, run the [name comparison](naming.md). Thank them and explain the exercise. Keep product reactions separate from task results.
+- **Minutes 8–10.** If they are willing, check [what RefundThread means to them](naming.md). Thank them and explain the exercise. Keep product reactions separate from task results.
 
 ### Aggregate notes to bring back
 
@@ -35,7 +35,7 @@ Report only anonymized group counts. Use “unmeasured” for missing timings. D
 | Median seconds among timed completions and number timed | Pending |
 | Correct handling of C, unsupported amount claims, other or uncertain | Pending |
 | Most frequent difficulties and count per category | Pending |
-| Name recall, misleading expectations and preference totals per candidate | Pending |
+| RefundThread recall and misleading expectations | Pending |
 
 ## Facilitator key
 

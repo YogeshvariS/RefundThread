@@ -30,4 +30,4 @@ The [requirements](docs/PRD.md), [buyer journey and sketches](docs/user-flows.md
 
 [Project context](PROJECT_CONTEXT.md) · [Research](docs/competitor-analysis.md) · [Evidence log](EVIDENCE.md) · [Roadmap](docs/roadmap.md)
 
-RefundThread is the [working product name](docs/research/naming.md). The repository retains its original name, ProofBox.
+[Why we chose RefundThread](docs/research/naming.md) · [GitHub repository](https://github.com/YogeshvariS/RefundThread)

@@ -6,9 +6,9 @@ Checked 26 December 2026. Sources are the [GeeksforGeeks overview](https://www.g
 
 | Requirement | Current evidence | Still to verify or do |
 | --- | --- | --- |
-| Individual, new build started within the workshop window | Participant identifies as solo. [First reachable commit](https://github.com/YogeshvariS/ProofBox/commit/63ca3dad1c7c176351ccd2c146e5e0356ee553dc) on 25 Dec, separate from ShopLedger | Owner confirmed attendance on 24 Dec 2026. Start falls the next day. Recheck any updated eligibility terms before submission. |
+| Individual, new build started within the workshop window | Participant identifies as solo. [First reachable commit](https://github.com/YogeshvariS/RefundThread/commit/63ca3dad1c7c176351ccd2c146e5e0356ee553dc) on 25 Dec, separate from ShopLedger | Owner confirmed attendance on 24 Dec 2026. Start falls the next day. Recheck any updated eligibility terms before submission. |
 | Finish and submit within one month of attending | One-month rule rechecked. Participant confirmed 24 Dec 2026 | 24 Jan 2027 is a calendar estimate only. Exact time, time zone and inclusivity unresolved. Keep the 20 Jan target. |
-| Public GitHub source, genuine history, AGENTS.md and tests | [Repository](https://github.com/YogeshvariS/ProofBox) already public at audit, remote main at [999391a](https://github.com/YogeshvariS/ProofBox/commit/999391acf52f3dbc802ac6f5eee6db2aab125c73). [Instructions](../AGENTS.md) and [tests](../review.test.js) present locally | Review before an authorized push. Verify public revision, full source and links in a signed-out session at release. |
+| Public GitHub source, genuine history, AGENTS.md and tests | [Repository](https://github.com/YogeshvariS/RefundThread) public on 28 Dec with nine commits through [af8958a](https://github.com/YogeshvariS/RefundThread/commit/af8958af0d6d6210353584a78d09c046e5db6c1b). [Instructions](../AGENTS.md) and [tests](../review.test.js) present locally | Review before an authorized push. Verify public revision, full source and links in a signed-out session at release. |
 | No confidential employer code, customer data or credentials | Synthetic [fixture](../example.json), six baseline files inspected | Check final history, commit metadata, assets, screenshots, exports, build and evidence file for private content. |
 | Use Codex across all eight stages | [Daily log](../codex-evidence/daily-log.md) and [stage mapping](roadmap.md) | Demonstrate the working flow, review and retest it, ship and show an executed repeatable automation. |
 | One evidence file covering stages, capabilities and models | [Capabilities](../codex-evidence/capability-matrix.md), [model record](../codex-evidence/model-usage.md) and [scorecard](../codex-evidence/scorecard.md) in progress | Assemble and open one supported file up to 10 MB. Check format before export. No upload performed. |
@@ -17,8 +17,8 @@ Checked 26 December 2026. Sources are the [GeeksforGeeks overview](https://www.g
 ## Required form fields
 
 - [ ] Consent to the form recording the submitting account email, enter name and the email used for Codex registration. Complete privately. The form warns about account identity on upload/submission.
-- [ ] Enter workshop attendance date (24 December 2026) and final project title (working title RefundThread, recheck before filing).
-- [ ] GitHub repository URL.
+- [ ] Enter workshop attendance date (24 December 2026) and final project title (**RefundThread**).
+- [ ] Enter the [RefundThread repository URL](https://github.com/YogeshvariS/RefundThread).
 - [ ] Codex evidence pack file, one file, maximum 10 MB. The visible prompt requests interaction details including times, responses, model, effort, tokens and capabilities. It does not specify an accepted extension on the main page.
 - [ ] Live project URL or runnable release link.
 

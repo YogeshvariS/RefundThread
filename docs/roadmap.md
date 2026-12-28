@@ -18,7 +18,7 @@
 
 ## Current priorities
 
-1. Keep the approved one-order direction. Compare [two name candidates](research/naming.md) after the unbranded buyer task.
+1. Keep the approved one-order direction. Introduce [RefundThread](research/naming.md) only after the unbranded buyer task.
 2. Use the [volunteer script](research/validation-plan.md) with one consenting buyer. Show A, then C. If no participants are available, keep assumptions explicit and continue reversible planning.
 3. Review the [sketches](wireframes.svg) against anonymized observations. Revisit the source-link question, missing-proof wording and how to undo a link before implementing screens.
 4. Select the smallest compatible browser tooling after verifying exact versions, licenses and mobile support. Save the first network and storage experiments for a bounded prototype.

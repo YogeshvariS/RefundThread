@@ -19,6 +19,10 @@ GPT‑6 family reported by the session environment. Medium effort recommended fo
 
 Recommended GPT‑6 with high effort for source identity, user decisions and monetary consistency. The environment identified the GPT‑6 family. Exact selector, effort and token counts remain unavailable. No model switch claimed. [Two regression cases](../tests/review-case.test.js) emerged during review. A test rerun verifies the fixes, without establishing a benefit from any particular reasoning setting.
 
+### Day 4 · 28 December 2026
+
+Recommended GPT‑6 with medium effort for the rename and [history checks](../EVIDENCE.md). The environment identified the GPT‑6 family. The selected effort, exact model variant and usage counts were unavailable.
+
 ## Before the next substantial task
 
 Keep the current model for continuity if available. Use medium for the rehearsal, straightforward fixtures and documentation. Consider high when deciding how conflicting claims, duplicate sources or deletions propagate into the draft. Reserve extra high for genuinely difficult cross-module failures or a critical release review. Low is sufficient for isolated copy edits.

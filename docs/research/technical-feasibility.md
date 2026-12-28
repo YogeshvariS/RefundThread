@@ -1,6 +1,48 @@
 # Can this work in a browser?
 
-**26 December 2026 · feasibility review, not an implementation report.** Yes for a small, user-confirmed INR case. OCR accuracy, mobile memory, durable storage, PDF compatibility and network isolation are unmeasured. Ship a manual path independently of extraction. No new dependencies installed.
+**28 December 2026 · Recommended with limits.** Use the existing calculator with reviewed inputs. Try text PDFs and manual entry first. Keep image OCR out of the critical path. No app package, browser implementation or production dependency was added in this session.
+
+## What we measured
+
+### Reversible money decisions
+
+Run `node --test tests/investigation-feasibility.test.js` from the repository root. [Four synthetic checks](../../tests/investigation-feasibility.test.js) passed on Node 26.15.0. The original 26 tests also passed. The preview is a test copy, with a simulated confirmation isolated inside it. No production scenario, claim verification, storage or export API exists.
+
+| Probe | Observed | Limit or action |
+| --- | --- | --- |
+| Distinct second posting | E05 minus E06 gives 100000 paise. A separate copy including E07 gives 459900 received and 40000 remaining, with exactly three contributing source IDs. Original unchanged. Removing E07 restores the first result. | Use separate scenario state and export only from a fresh confirmed revision. |
+| Pending or missing | Correcting E07 blocks totals. Removing both credits leaves payment proof missing. | Show both the reason and the next decision. Never replace unknown with zero. |
+| Competing promises | Both are retained. A simulated explicit exclusion yields 100000 or 40000 paise depending on the decision. | Add buyer-facing reason and audit trail. No automatic selection. |
+| Repeated screenshots | Duplicate review blocks. Linking keeps E06 and E09 for one posting. Removing E06 forces review. | Exact locations and review controls must survive reload. |
+
+**Three additional boundary probes.** Starting with [A](../../examples/buyer-cases.js) linked as one transfer, append one new source and confirmed INR refund dated 17 Dec at a new locator. A 60000 paise row with a new reference and either an extra `destination: 'store-credit'` or `orderId: 'unrelated'` produced 40000 paise with no issue. A 399900 paise row with reference `A-15` instead of `A15` produced −299900 with no warning. These are structured inputs outside the current single-order assumption. The API ignores unknown metadata and cannot identify a transaction from resemblance alone. **Before file import**, require scope and destination review, block unknown allocations, and test near-matches without automatically merging them. No changes to the calculator were made.
+
+### PDF and OCR experiment
+
+[Optional script](../../experiments/read-handout.cjs) and [fictional two-page handout](../../output/pdf/shopping-exercise.pdf). Windows, Node 26.15.0, bundled pdfjs-dist 5.6.205, Tesseract.js and core 7.0.0, @napi-rs/canvas 0.1.100. Used the local [English fast model](https://github.com/tesseract-ocr/tessdata_fast/blob/87416418657359cb625c412a48b6e1d6d41c29bd/eng.traineddata) (4,113,088 bytes, [Apache-2.0 project](https://github.com/tesseract-ocr/tessdata_fast)). Temporarily retrieved the model only. No records sent. Verified the eight labels on two Poppler renders and independently inspected the text using bundled Python 3.12.16 and pypdf 6.21.4.
+
+| Route | Expected numeric token present | Including exact ₹ prefix | Day and month | Reference when present | Rows missing at least one target | Time |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| PDF.js text with page and label | 8/8 | 8/8 | 8/8 | 2/2 | 0/8 | Not timed |
+| English OCR, 1,140 × 174 px | 5/8 | 0/8 | 8/8 | 2/2 | 8/8 | 528 ms total recognition |
+| English OCR, 380 × 58 px | 4/8 | 0/8 | 8/8 | 0/2 | 8/8 | 201 ms total recognition |
+
+One run, one reused worker, larger crops first, 217 ms startup measured separately. Times exclude rendering, worker setup and model download. Used eight known row rectangles at two scales on the **same** pages. Scoring checks token presence with the displayed grouping, the first date token and applicable reference. It does not parse an arbitrary receipt, test the year, reject every extra token or estimate accuracy on shoppers’ records. No person performed corrections. Missing targets are a review proxy. A clean text layer on this template cannot establish reliability on other PDFs. No OCR candidate gets automatic confirmation.
+
+**Reproduction.** The normal tests and demos need none of these optional packages. To rerun in a separate research environment exposing the listed modules through Node resolution, use `node experiments/read-handout.cjs` for text only. For OCR append a local directory containing the pinned uncompressed `eng.traineddata`. With external modules, set `NODE_PATH` to their module directory in that shell. The worker is configured for a local language path and no cache. No model or generated image is tracked.
+
+System Python lacked pypdf. Used the bundled runtime. The initial PDF.js read warned about a missing standard-font directory. The first explicit path failed on Windows because it ended with a backslash. Ending the local asset path with a forward slash fixed it. Rechecked all rows. The test uses a bundled older parser, while [upstream releases](https://github.com/mozilla/pdf.js/releases) showed 6.5.438. Repeat against the chosen browser version with the same-version worker before adoption. Do not point this fixture-specific script at untrusted uploads.
+
+## Next decision and experiments
+
+- **Browser integration, half a day.** Prefer React, TypeScript, [Vite](https://vite.dev/guide/) and plain CSS for the proposed review workspace. Current Node modules are CommonJS. Check both dev and production builds against A/B/C and E05–E07 with no duplicate implementation. If necessary, move the domain to shared ESM with a tested CLI adapter. Retain Node tests. Add Playwright for real browser journeys only at that milestone. Defer a second unit runner, schema library, store wrapper and graph dependency until a measured need. See [feature risks](signature-features.md).
+- **State and review, half a day.** Simulate a failed write and concurrent edit during preview. Reject any export with a stale revision. Check that 100% of generated claims resolve, no preview IDs reach storage or export, and both source navigation directions work at 360 px with keyboard. Repeat after reload and deletion. Block release on leakage or miscount.
+- **Input matrix.** Extend the earlier 20-image plan to include a rotated and cropped set, multiple amount/date formats, repeat references and multi-row statements. Add digital and scanned PDFs as separate strata. Record exact fields, false extractions, user corrections, peak memory where measurable, cold and warm timings and crashes by device. Compare assisted time against manual entry. The earlier OCR gates below are provisional design targets. Set final targets only after this broader baseline. Do not promote OCR based on eight fixed crops.
+- **Report and distribution.** Build print preview first, then qualify a generated download for pagination, INR rendering, source index, page locators, deleted content and filenames. Keep device-local originals separate. Never attach originals by default. Recheck the [static build](https://vite.dev/guide/static-deploy) over local HTTP in a clean environment. Test a static HTTPS deployment only with approval, including the largest worker and model assets. A runnable local release is the fallback.
+
+## Prior design and experiment plan · 26 December 2026
+
+The following proposals are retained for comparison. Browser behaviour, offline reliability, export, physical phone performance and persistence have yet to be tested.
 
 ## Recommended design
 
@@ -31,7 +73,7 @@ The [comparison](../competitor-analysis.md) motivates distinguishing an invoice,
 - Prefer a reproducible runnable release plus, if approved, static HTTPS. [Cloudflare Pages limits](https://developers.cloudflare.com/pages/platform/limits/) list 500 monthly Free builds and 25 MiB per asset. [Static requests](https://developers.cloudflare.com/pages/functions/pricing/) are free without Functions. Check model files before choosing it. [Vercel Hobby](https://vercel.com/docs/plans/hobby) is free with [personal or non-commercial use terms](https://vercel.com/legal/terms). Reassess before commercial use. A packaged local server avoids a hosting dependency and needs clean-machine setup checks. Avoid relying on file double-click for workers.
 - Estimated mandatory API spend for the proposed demo is ₹0. A qualifying free static tier could keep hosting at ₹0. Device time, memory, bandwidth, optional domain, paid tier and maintenance remain costs. No provider selected or deployment made.
 
-## Experiments in risk order
+## Original experiments in risk order
 
 All targets below are proposed internal gates. Use only synthetic fixtures. Record revision, device/browser version, cold or warm cache, sample size, elapsed times, errors and corrective actions. Do not retain private traces.
 

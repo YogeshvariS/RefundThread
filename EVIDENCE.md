@@ -70,3 +70,9 @@
 - With Node 26.15.0, `node review.js` produced INR 1000.00. `node demo.js` withheld ambiguous totals, then produced INR 1000.00 and INR 600.00 after simulated decisions. C lacked payment confirmation. `node --test` passed 30/30 with zero failures.
 - Four local links pointed to the missing stage summary. The [two walkthroughs](docs/user-flows.md) now distinguish E07 from full settlement. No new OCR benchmark, buyer observation, browser test or deployment. The [trial criteria](codex-evidence/01-understand.md#first-browser-trial-after-owner-review) remain proposed.
 - Checked 315 local link occurrences across 27 staged Markdown documents, including six heading targets. Checked 20 GitHub commit links against local history. No broken targets remained. Reviewed the 14 staged paths and added text, checked both Git identities for GitHub noreply addresses and ran `git diff --cached --check`. No whitespace issues found. External page availability was outside this check.
+
+## 29 December 2026 · Day 6 milestone · browser trial
+
+- The owner approved the proposed architecture. Built [four synthetic cases](web/model.ts), a [source panel](web/Panel.tsx), a [review workspace](web/Thread.tsx) and [local persistence](web/storage.ts). The trial uses the actual CLI engine. Both CLI demos retained their expected behaviour and 30/30 Node tests passed.
+- [Playwright checks](e2e/trial.spec.ts) ran against both development and production in Chrome. First run 14/16. Corrected the denial test's restore step and got 16/16. Added four passing keyboard and exact-money checks, for ten scenarios per build. [Evidence and screenshots](codex-evidence/02-browser-trial.md) describe coverage and limitations.
+- [Local automation](package.json) runs with `npm run check`. No hosted CI or release. Runtime observations concern bundled fictional sources, desktop Chrome and emulated viewport sizes. No physical phone, consumer data or new buyer findings.

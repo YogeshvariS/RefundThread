@@ -16,10 +16,14 @@
 
 The original two-event CLI is a small, tested calculator for entries already vetted. Reusing its arithmetic avoids a second money implementation. A case needs extra decisions because different records can describe one transfer. The [case adapter](../src/domain/review-case.js) uses event IDs as unique calculator keys and retains the full citation list on each event. Preview and report can resolve those keys without filenames or private paths.
 
+## Day 6 trial · 29 December 2026
+
+The [browser prototype](../codex-evidence/02-browser-trial.md) connects the domain and CLI fixtures through [Vite aliases](../vite.config.mts). The component tree holds the current working copy and a preview flag. A prospective snapshot exists only during calculation. The confirmed message derives from the actual events at the time of the action. [IndexedDB](../web/storage.ts) uses one versioned entry per demo and checks the current revision token before a save, deletion, copy or download. No blobs, real documents, remote account or continuous synchronization are in scope for this trial.
+
 ## First implementation sequence
 
 1. Implemented the [Node demo](../demo.js) and [case tests](../tests/review-case.test.js) for A, B and C. They exercise conflicts and corrections without UI or storage. The original CLI remains runnable.
-2. Test importing that domain code into a minimal browser build. Keep browser workers, storage and UI outside the calculation. Verify compatibility and maintenance before choosing package versions.
-3. Add a local source review flow and atomic save, then a derived report. Use only synthetic cases. Check requests for evidence transfer, failures under quota pressure, deletion and offline behaviour using the [experiment plan](research/technical-feasibility.md).
+2. Imported the domain code in development and production. Kept browser storage and UI outside the calculation.
+3. The trial covers local source review, atomic save and a derived message. Add a report after manual case entry. Use only synthetic cases. Check requests for evidence transfer, failures under quota pressure, deletion and offline behaviour using the [experiment plan](research/technical-feasibility.md).
 
 No storage, document parsing, browser isolation or export guarantees are established by a domain test. See the [current checkpoint](../PROJECT_CONTEXT.md).

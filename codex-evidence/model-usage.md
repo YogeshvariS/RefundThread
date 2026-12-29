@@ -34,6 +34,10 @@ Recommended GPT‑6 with medium effort for the rename and [history checks](../EV
 
 The runtime identified the GPT‑6 family. Exact variant, active effort, token counts and task timing were unavailable. Medium effort was recommended for reconciling documentation against Git history and test output. No setting change was confirmed. The [handoff](01-understand.md) separates measured CLI results from proposed browser checks. For the next trial, high effort is recommended for reviewing how revisions affect storage, copied text and exports.
 
+### Day 6 milestone · 29 December 2026
+
+The runtime identified the GPT‑6 family. Recommended high effort before the browser trial because calculation, storage, focus and exported evidence must agree across revisions. The selected variant, actual effort, tokens and task duration were unavailable. No model change confirmed. [Results](02-browser-trial.md) document the failed storage simulation and retest. They do not measure the effect of effort.
+
 ## Before the next substantial task
 
 Keep the current model for continuity if available. Use medium for the rehearsal, straightforward fixtures and documentation. Consider high when deciding how conflicting claims, duplicate sources or deletions propagate into the draft. Reserve extra high for genuinely difficult cross-module failures or a critical release review. Low is sufficient for isolated copy edits.

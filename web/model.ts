@@ -1,0 +1,142 @@
+import engine from 'refund-engine'
+import cards from 'buyer-cases'
+
+export const cases = {
+  E: { name: 'Wireless earbuds', shop: 'Mallow Quay', order: 'MQ-1042', topic: 'New credit' },
+  A: { name: 'Earbuds', shop: 'Order A', order: 'A', topic: 'Duplicate credit' },
+  B: { name: 'Mechanical keyboard', shop: 'Order B', order: 'B', topic: 'Partial refund' },
+  C: { name: 'Desk lamp', shop: 'Order C', order: 'C', topic: 'Missing proof' },
+}
+export type CaseId = keyof typeof cases
+export type Source = { id: string; label: string; date: string; text: string; original?: number }
+export type Entry = {
+  id: string
+  type: 'purchase' | 'promise' | 'initiated' | 'refund'
+  date: string
+  currency: 'INR'
+  paise: number
+  status: 'pending' | 'confirmed' | 'excluded'
+  reference?: string
+  citations: { sourceId: string; location: string }[]
+}
+export type Snapshot = { sources: Source[]; events: Entry[] }
+export type Review = {
+  timeline: Entry[]
+  missing: string[]
+  issues: { code: string; eventIds: string[] }[]
+  totals: null | { promised: number; received: number; difference: number; promiseId: string; creditIds: string[] }
+}
+export const { reviewCase, linkCredits, removeSource, correctEvent } = engine
+
+export function decimal(paise: number) {
+  const n = String(Math.abs(paise)).padStart(3, '0')
+  return n.slice(0, -2) + '.' + n.slice(-2)
+}
+
+export function money(paise: number) {
+  const [whole, part] = decimal(paise).split('.')
+  return '₹' + Number(whole).toLocaleString('en-IN') + (part === '00' ? '' : '.' + part)
+}
+
+export function parseAmount(text: string) {
+  if (!/^\d{1,14}(\.\d{1,2})?$/.test(text.trim())) throw Error('Enter rupees with up to two decimal places.')
+  const [whole, part = ''] = text.trim().split('.')
+  const paise = Number(whole + part.padEnd(2, '0'))
+  if (!Number.isSafeInteger(paise) || paise < 1) throw Error('Enter a positive amount within the safe range.')
+  return paise
+}
+
+export function shortDate(date: string) {
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(date))
+}
+
+const lastCredit: Entry = {
+  id: 'event-E07', date: '2026-12-18', type: 'refund', status: 'confirmed',
+  currency: 'INR', paise: 60000, reference: 'POST-2', citations: [{ sourceId: 'E07', location: 'line 1' }],
+}
+export const candidate: Source = {
+  id: 'E07', label: 'Bank statement', date: lastCredit.date,
+  text: 'Credit ₹600 posted to your account. Reference POST-2.', original: lastCredit.paise,
+}
+
+// E07 is a bundled example outside the case until explicitly confirmed.
+export function withCredit(data: Snapshot): Snapshot {
+  if (data.sources.some(s => s.id === candidate.id)) throw Error('This credit was already added.')
+  return { sources: [...data.sources, candidate], events: [...data.events, lastCredit] }
+}
+
+const primary: Snapshot = {
+  sources: [
+    { id: 'E01', date: '2026-12-01', label: 'Purchase invoice', text: 'Wireless earbuds · Paid ₹4,999 for order MQ-1042.', original: 499900 },
+    { id: 'E02', date: '2026-12-04', label: 'Delivery confirmation', text: 'Order MQ-1042 delivered on 4 December.' },
+    { id: 'E03', date: '2026-12-05', label: 'Buyer note', text: 'The left earbud stopped working. I took a photo.' },
+    { id: 'E04', date: '2026-12-06', label: 'Support chat', text: 'Please send the earbuds back for a refund. We will arrange pickup.' },
+    { id: 'E05', date: '2026-12-10', label: 'Seller message', text: 'We confirm a refund of ₹4,999 for order MQ-1042.', original: 499900 },
+    { id: 'E06', date: '2026-12-15', label: 'Bank statement', text: 'Credit ₹3,999 posted to your account. Reference POST-1.', original: 399900 },
+  ],
+  events: [],
+}
+primary.events = primary.sources.flatMap(s => s.original ? [{
+  id: 'event-' + s.id, date: s.date, currency: 'INR', status: 'confirmed', paise: s.original,
+  type: s.id === 'E01' ? 'purchase' : s.id === 'E05' ? 'promise' : 'refund',
+  citations: [{ sourceId: s.id, location: 'line 1' }],
+  ...(s.id === 'E06' ? { reference: 'POST-1' } : {}),
+} as Entry] : [])
+
+export function initial(id: CaseId): Snapshot {
+  if (id === 'E') return structuredClone(primary)
+  const data = structuredClone(cards[id])
+  for (const source of data.sources) {
+    const e = data.events.find(item => item.citations[0].sourceId === source.id)!
+    const value = money(e.paise)
+    source.date = e.date
+    source.original = e.paise
+    source.text = {
+      refund: 'Credit ' + value + ' posted. Reference ' + e.reference + '.',
+      promise: 'We confirm a refund of ' + value + ' for order ' + id + '.',
+      initiated: 'A refund of ' + value + ' has been initiated.',
+      purchase: 'Paid ' + value + ' for order ' + id + '.',
+    }[e.type]
+  }
+  return data
+}
+
+export function ids(entries: Entry[]) {
+  return entries.flatMap(e => e.citations.map(c => c.sourceId))
+}
+
+export function checkScope(id: CaseId, data: Snapshot) {
+  const allowed = initial(id).sources
+  if (id === 'E') allowed.push(candidate)
+  reviewCase(data)
+  for (const source of data.sources) {
+    const original = allowed.find(s => s.id === source.id)
+    if (!original || source.text !== original.text || source.date !== original.date ||
+        source.label !== original.label || source.original !== original.original) throw Error('Unknown source')
+  }
+  for (const e of data.events) {
+    if (!e.id.startsWith('event-' + id) || e.citations.some(c => c.location !== 'line 1')) throw Error('Unknown event')
+  }
+}
+
+export function isAdjusted(data: Snapshot, e: Entry) {
+  return e.citations.some(c => data.sources.find(s => s.id === c.sourceId)?.original !== e.paise)
+}
+
+// This takes the actual case only. The view never stores a second snapshot or cached draft.
+export function followUp(data: Snapshot) {
+  const { totals, timeline, issues, missing } = reviewCase(data)
+  if (issues.length) return ''
+  if (!totals) return missing.includes('Payment confirmation')
+    ? 'Could you share the payment confirmation, posting date and transaction reference for this refund?'
+    : 'Could you confirm the refund amount in writing?'
+  const promise = timeline.find(e => e.id === totals.promiseId)!
+  const credits = timeline.filter(e => totals.creditIds.includes(e.id))
+  if ([promise, ...credits].some(e => isAdjusted(data, e))) return ''
+  const cite = (entries: Entry[]) => ' [' + ids(entries).join(', ') + ']'
+  const summary = 'You confirmed a ' + money(totals.promised) + ' refund' + cite([promise]) +
+    '. I can see ' + credits.map(e => money(e.paise) + ' posted on ' + shortDate(e.date) + cite([e])).join(' and ') + '. '
+  if (totals.difference === 0) return summary + 'The amounts match.'
+  return summary + 'Could you help me reconcile the ' + (totals.difference > 0 ? 'remaining ' : 'extra ') +
+    money(totals.difference) + cite([promise, ...credits]) + '?'
+}

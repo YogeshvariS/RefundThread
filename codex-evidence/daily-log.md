@@ -79,3 +79,12 @@ Completed the interrupted research record and prepared the [Day 5 decision brief
 - Next, review the proposed single-order browser trial with the owner. The owner can facilitate A and C separately when a volunteer is available. The internal target is 20 January 2027.
 
 Find the handoff commit with `git log -1 --diff-filter=A --format="%h %cI %s" -- codex-evidence/01-understand.md`.
+
+## 29 December 2026 · Day 6 milestone · Build, Test, Review, Automate and Document
+
+The owner approved the architecture and took responsibility for buyer validation. Started the next milestone on 29 December, before its planned calendar slot. The 20 January 2027 target remains 22 calendar days away.
+
+- Built the [React workspace](../web/main.tsx) on a local feature branch from `23b2c51`. It shares the CLI engine, supports corrections and duplicate review, isolates the E07 preview, saves cases in IndexedDB and exports a cited text message. Manual entry for new orders and PDF reports are still outstanding.
+- [Trial and retests](02-browser-trial.md) cover 30 passing Node tests and ten browser cases per build. Initial denial simulation failed twice, then passed after restoring Chrome's original property. [Model record](model-usage.md) and [capability matrix](capability-matrix.md) updated.
+- [Internal estimate](scorecard.md) rose from 30 to 37. Added three lifecycle points for a repeatable local test and retest, two capability points for real browser checks and storage failure simulation, and two craft points for working source corrections and preview isolation. No increase for model settings, originality or buyer evidence.
+- Next, verify the single-order manual entry path, identity checks and real phone usability. Keep the prototype local. Find this milestone with `git log -1 --diff-filter=A --format="%h %cI %s" -- codex-evidence/02-browser-trial.md`.

@@ -1,6 +1,6 @@
 # Delivery plan
 
-**29 December 2026 · Day 5.** The owner attended the workshop on 24 December. Day 1 was 25 December. The [organizer](https://www.geeksforgeeks.org/build-with-codex-access-code#challenge) allows one month. The exact cutoff is unconfirmed. Aim for **20 January 2027**, 22 calendar days after this review. Reserve 21–23 January for contingencies. Avoid relying on 24 January.
+**29 December 2026 · Day 6 milestone started early.** The owner attended the workshop on 24 December. Day 1 was 25 December. The [organizer](https://www.geeksforgeeks.org/build-with-codex-access-code#challenge) allows one month. The exact cutoff is unconfirmed. Aim for **20 January 2027**, 22 calendar days after this review. Reserve 21–23 January for contingencies. Avoid relying on 24 January.
 
 This is a proposed solo schedule, assuming regular development time. Plan for roughly 14–17 focused days of implementation and integration with parallel feedback, tests and evidence collection. Cut scope if fewer days are available. No dates below imply that future work happened.
 
@@ -8,8 +8,8 @@ This is a proposed solo schedule, assuming regular development time. Plan for ro
 | --- | --- | --- |
 | 1–3 · 25–27 Dec | Understand, Plan, Build, Test | Original calculator, research, synthetic cards, PRD, static sketches and case adapter. Check [actual dates](../codex-evidence/daily-log.md). Guided examples only. |
 | 4 · 28 Dec | Understand, Review, Test, Document | Name finalized. [Market review](research/competitor-analysis.md), [feature choices](research/signature-features.md) and [feasibility probes](research/technical-feasibility.md) recorded. Independent buyer validation still open. |
-| 5 · 29 Dec | Understand, Plan | Restored the research record and proposed a [browser trial](../codex-evidence/01-understand.md#day-5-decision-brief). Owner review and an independent [A and C exercise](research/problem-validation.md) remain open. |
-| 6–9 · 30 Dec–2 Jan | Plan, Build, Test, Automate | After owner review, verify the existing engine in development and production browser builds. Prove save, reload, deletion, failure recovery and demo reset. Add a repeatable local check first. Record any actual CI run separately. |
+| 5 · 29 Dec | Understand, Plan | Restored the research record and proposed a [browser trial](../codex-evidence/01-understand.md#day-5-decision-brief). The owner approved the architecture and will handle the independent [A and C exercise](research/problem-validation.md). |
+| 6–9 · 30 Dec–2 Jan | Plan, Build, Test, Automate | Started on 29 Dec. The [browser trial](../codex-evidence/02-browser-trial.md) exercises the shared engine in both builds, atomic save, recovery, deletion and reset. Run the local checks during further work. Physical phone and CI verification remain open. |
 | 10–12 · 3–5 Jan | Build, Review | Manual entry, image and PDF preview, stable locators, text suggestions, input limits and corrections. Review one order, destination and transaction identity. No OCR dependency for the demo. |
 | 13–16 · 6–9 Jan | Build, Test | Connected event list, conflict resolution, missing-proof checklist and a single temporary scenario. Confirm E07 only after review. Require exactly 100000 → 40000 paise with a clean rollback. |
 | 17–19 · 10–12 Jan | Build, Test, Document | Template claims, buyer edits, invalidation, copy controls, report preview and PDF download. Check supporting pages, updated amount, removed records and mixed destinations. |

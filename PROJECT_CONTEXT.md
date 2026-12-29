@@ -1,24 +1,39 @@
 # RefundThread
 
-**28 December 2026 · Day 4 · Product name finalized.** Independent solo entry for the GeeksforGeeks × OpenAI Build with Codex challenge. Project began 25 December 2026. Keep ShopLedger, its code and evidence separate. [Session rules](AGENTS.md) apply.
+**29 December 2026 · Day 5 · Understand and Plan.** Every refund has a story. Trace yours.
 
-## Scope agreed, validation in progress
+A solo GeeksforGeeks × OpenAI Build with Codex entry. The owner attended on 24 December and started on 25 December 2026. The challenge specifies one month. **20 January 2027 is our internal target**. The precise cutoff on or around 24 January is unconfirmed. See the [checklist](docs/competition-checklist.md), [roadmap](docs/roadmap.md) and [Day 5 decision brief](codex-evidence/01-understand.md#day-5-decision-brief). Keep ShopLedger completely separate.
 
-The owner approved the [focused MVP](docs/problem-statement.md) after the [13-product comparison](docs/competitor-analysis.md). Start with one Indian online purchase, one written refund promise and user-confirmed INR credits. The proposed experience lets them check the source of each term, correct an entry and prepare a neutral message. Existing tools already track partial refunds or generate evidence packs. The value of combining these steps locally is **untested**.
+## Source of truth
 
-The owner chose **RefundThread** for the product, GitHub repository and local folder. The [naming decision](docs/research/naming.md) records the rationale and the limits of the name search. Review the [journey and sketches](docs/user-flows.md) alongside buyer observations before full interface work.
+The owner approved the focused scope and finalized the [name](docs/research/naming-research.md). The existing [GitHub repository](https://github.com/YogeshvariS/RefundThread) and local working folder are RefundThread. The old ProofBox location is obsolete. The authorized rename and push are complete. At audit, public main and local main matched at [d735415](https://github.com/YogeshvariS/RefundThread/commit/d735415b9d42f885c887b22a02f12b70dfadae5d). Use Git status and history for subsequent work. Keep new branches local until explicitly authorized to push.
 
-## What runs today
+## What we want to prove
 
-- From the repository root use `node demo.js`, `node review.js` and `node --test`. No installation, credentials or network needed. [Case review](src/domain/review-case.js) holds possible duplicates for a human decision. The [new demo](demo.js) simulates those decisions for A and B and shows missing proof for C. The older CLI still assumes distinct inputs. The [fixture](example.json) contains only the seller message and one posted credit. Expect 499900 − 399900 = 100000 paise for review.
-- [Comparison](review.js) sorts dates, checks safe positive integer amounts, accepts one promise and multiple credits, and suppresses differences on missing proof. [Formatting](format-inr.js) displays exact signed paise. [Tests](review.test.js) cover the CLI's underlying logic. Source labels do not establish transaction identity.
-- [Case tests](tests/review-case.test.js) cover correction, removal and replay in every input order. See the [requirements](docs/PRD.md), [data model](docs/data-model.md) and [architecture](docs/architecture.md).
-- CLI only. No user research sessions, document ingestion, browser storage, OCR, PDF export, deployed service, runnable release package or demonstrated CI. [Feasibility and experiments](docs/research/technical-feasibility.md) are proposals. Use synthetic records only.
-- The [GitHub repository](https://github.com/YogeshvariS/RefundThread) was already public at the Day 2 audit. New local commits require explicit authorization to push. Never publish private evidence or account details.
+Help an Indian online shopper turn scattered records about **one order** into a follow-up they can check. Compare one applicable INR promise against confirmed postings. Explain the inputs, show what is missing and ask a neutral question. Preserve alternate promises and require a choice. Local review must work without a bank connection, AI service, account or paid API.
 
-## Resume checklist
+The [14-product review](docs/research/competitor-analysis.md) found precedents for tracking, matching, evidence maps, citations and drafting. The testable advantage is a correct **revision**. After a separate ₹600 posting, a buyer should see a ₹1,000 difference become ₹400, understand why, and export only the updated explanation. Never treat initiation as receipt, an invoice as the promise or an unsupported observation as a fact.
 
-1. Run `git status -sb` and `git log -5 --oneline`. Read [EVIDENCE.md](EVIDENCE.md), the [daily log](codex-evidence/daily-log.md) and [roadmap](docs/roadmap.md). Check progress against the [scorecard](codex-evidence/scorecard.md).
-2. The owner confirmed workshop attendance on 24 December 2026. One calendar month points to 24 January 2027. The exact cutoff remains unverified. Aim for 20 January internally. See [submission fields and evidence file limit](docs/competition-checklist.md).
-3. Codex walked the owner through [Cards B and C](docs/research/buyer-cards.md) using worked examples. No independent exercise results are recorded yet. Continue [buyer discovery](docs/research/validation-plan.md) with one consenting volunteer. Use Card A, then C. Only introduce RefundThread after the tasks. Revisit [success criteria](docs/success-criteria.md) before finalizing a stack.
-4. Log the [model and effort](codex-evidence/model-usage.md) actually observable, [useful capabilities](codex-evidence/capability-matrix.md), decisions, checks and outcomes. Recommendations are separate from actuals. Close each session with current limitations and owner decisions.
+## Four features in one journey
+
+- **Conflict Detection** holds competing commitments and unclear credits for a decision.
+- **Evidence Thread** lets a buyer follow a number to the relevant line and back, including two sources for one payment.
+- **Verified Claims** distinguishes calculated amounts, supported facts, buyer text and unresolved questions. “Verified” describes support within selected records. It never authenticates a transaction.
+- **What-If Mode** previews one temporary change. Confirm the actual record before changing any saved revision or export.
+
+Read the [feature analysis and rule proposals](docs/research/signature-features.md), [requirements](docs/PRD.md), [journey](docs/user-flows.md), [case model](docs/data-model.md) and [architecture](docs/architecture.md). Proposed visual direction is a navy and teal review workspace with explicit text cues, a source panel and a compact mobile list. The sketches predate the new example. Review with the owner before a full interface.
+
+## What actually runs
+
+From the repository root, `node review.js` prints INR 1000.00 for two preselected records. `node demo.js` simulates buyer decisions for A and B and missing payment proof for C. `node --test` exercises 30 tests on the research branch, including [four new scenario checks](tests/investigation-feasibility.test.js). No install is required for these commands.
+
+The [calculator](src/domain/reconcile.js) validates dates, integer paise and safe totals. [Case review](src/domain/review-case.js) handles decisions, duplicate warnings and citations. The one-order adapter assumes inputs were scoped correctly. It ignores extra order and destination metadata. Reference variations can hide duplicates. Block unreviewed imports. A separate [optional experiment](experiments/read-handout.cjs) exercised one digital PDF and English OCR in Node. [Measurements](docs/research/technical-feasibility.md) favour text extraction and manual correction.
+
+There is no working browser application, case database, general upload pipeline, claim verifier, scenario isolation for export, PDF generator, CI run or deployed release. A copied test snapshot only demonstrates arithmetic. No independent user validation, trademark clearance or organizer score.
+
+## Resume here
+
+1. Check local date, `git status -sb`, `git log -5 --oneline`, [evidence](EVIDENCE.md), [daily report](codex-evidence/daily-log.md), [stage index](codex-evidence/01-understand.md) and [scorecard](codex-evidence/scorecard.md). Record actual model visibility separately from [recommendations](codex-evidence/model-usage.md).
+2. Ask for aggregate findings if available. Owner rehearsal B and C used worked answers. Run [one unbranded volunteer exercise](docs/research/problem-validation.md), A then C, and revisit the [decision thresholds](docs/success-criteria.md). No recruitment or external contact by Codex.
+3. Agree on scope, interaction and architecture. Recommended next step is a small browser trial of the existing rules, corrected inputs, one local atomic save, deletion and a discarded preview. Check desktop, phone, keyboard, privacy and error recovery. Avoid a full design system or paid service before the trial.
+4. Keep [capability evidence](codex-evidence/capability-matrix.md) reproducible. Record checks, failures, fixes, limitations and the next decision. No external action follows from earlier one-off permissions.

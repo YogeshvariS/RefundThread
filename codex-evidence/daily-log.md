@@ -61,3 +61,21 @@ The owner deferred the exercise until 27 December and requested continued local 
 ## 28 December 2026 · Day 4 · Review and Document
 
 The owner finalized [RefundThread](../docs/research/naming.md). Renamed the GitHub repository and moved the checkout, including its Git history, to the matching folder. [Verification and recovery details](../EVIDENCE.md) cover the Windows folder lock, all nine original commits, the 26 passing tests and both demos. The [score](scorecard.md) stays at 30/100. The next product priority is still the [unbranded buyer exercise](../docs/research/validation-plan.md).
+
+### 28 December 2026 · Day 4 research continuation · reconstructed on 29 December 2026
+
+The earlier log stopped at the rename. Local commit `34581c6` and [recorded runs](../EVIDENCE.md) document the subsequent investigation.
+
+- Compared [14 alternatives](../docs/research/competitor-analysis.md), checked name overlap, defined [four linked features](../docs/research/signature-features.md) and prepared an [interview guide](../docs/research/problem-validation.md). No independent buyer sessions.
+- Added [four scenario tests](../tests/investigation-feasibility.test.js). All 30 tests passed. The copied case supported a ₹600 change from ₹1,000 to ₹400. Order, destination and reference ambiguity still need checks before import.
+- After correcting a Windows font path, the [PDF experiment](../docs/research/technical-feasibility.md) recovered 8/8 exact amounts from text and 0/8 with the rupee glyph from English OCR at either size. Favor manual confirmation. No browser or export result was measured.
+
+## 29 December 2026 · Day 5 · Understand, Plan, Review and Document
+
+Completed the interrupted research record and prepared the [Day 5 decision brief](01-understand.md#day-5-decision-brief). GitHub main and local main matched at `d735415` on inspection. Kept the research branch local.
+
+- Restored the missing stage summary referenced by four documents. Separated the ₹600 partial posting from the ₹1,000 settlement in the [requirements](../docs/PRD.md) and [walkthroughs](../docs/user-flows.md). Updated the [roadmap](../docs/roadmap.md), checklist, project overview and evidence indexes.
+- Replayed both demos and ran all 30 Node tests with zero failures. See [verification and limits](../EVIDENCE.md), [capabilities](capability-matrix.md) and [model record](model-usage.md). The [internal estimate](scorecard.md) stays at 30/100. Documentation recovery adds no measured buyer or browser result.
+- Next, review the proposed single-order browser trial with the owner. The owner can facilitate A and C separately when a volunteer is available. The internal target is 20 January 2027.
+
+Find the handoff commit with `git log -1 --diff-filter=A --format="%h %cI %s" -- codex-evidence/01-understand.md`.

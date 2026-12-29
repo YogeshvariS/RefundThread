@@ -11,3 +11,16 @@ Internal decision thresholds set before field work. No measured user outcomes ye
 | Is the release trustworthy? | All deterministic tests pass. No silent overwrite on storage failure, no evidence in outbound requests, no stale claims in exported reports. Keyboard and mobile paths complete on named tested targets. | Block release or remove the failing optional feature. |
 
 Report observed counts, devices, build revision and deviations. Keep OCR quality, export correctness and browser performance separate from user validation. See the [technical experiments](research/technical-feasibility.md) for the proposed sample sizes.
+
+## Day 4 additions · release checks
+
+The earlier five-person thresholds are unchanged. Use the [interview guide](research/problem-validation.md) before showing a solution. Evaluate the [signature features](research/signature-features.md) together on synthetic cases.
+
+| Acceptance check | Current evidence | Stop condition |
+| --- | --- | --- |
+| Open without registration, complete the E05–E07 demonstration in about 120 seconds and return to the exact source for every term | [Node scenarios](../tests/investigation-feasibility.test.js) only | A buyer needs the answer key or a paid service, or cannot navigate on mobile or keyboard. |
+| Resolve conflicting promises explicitly, preserve both messages, and count two screenshots of the same posting once | Synthetic domain checks pass | A conflict silently resolves, a credit is counted twice or a different order, voucher or disputed deduction enters the bank total. |
+| Preview ₹400, discard to ₹1,000, then confirm to ₹400. Remove both postings to reach unknown | Arithmetic and rollback checked in memory | Preview touches saved data, copied text or a real export. Any stale statement survives a correction or source removal. |
+| All factual draft sentences carry current, openable citations or a clear buyer label. A manual edit removes its verified status. | No editor or generated report yet | Unsupported claim represented as verified. Deleted evidence still reachable. |
+| Export the latest reviewed report with readable amounts, page numbers and an evidence index | Pending browser and PDF tests | Clipping, unreadable rupee text, missing source, privacy leak or old revision in output. |
+| Keep manual review available for every imported field | [First text and OCR measurements](research/technical-feasibility.md) recorded separately | Any recognized field treated as confirmed or a processing failure prevents manual entry. |

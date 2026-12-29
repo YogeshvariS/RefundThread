@@ -23,6 +23,17 @@ Recommended GPT‑6 with high effort for source identity, user decisions and mon
 
 Recommended GPT‑6 with medium effort for the rename and [history checks](../EVIDENCE.md). The environment identified the GPT‑6 family. The selected effort, exact model variant and usage counts were unavailable.
 
+### Day 4 continuation · 28 December 2026
+
+| Work | Observed | Recommendation and reason | Verifiable outcome |
+| --- | --- | --- | --- |
+| Compare overlapping products and assess the four features | Runtime identified the GPT‑6 family. Selector, actual effort and tokens unavailable. | GPT‑6 with high effort for cross-source evaluation and the risk of stale claims. | [Research](../docs/research/competitor-analysis.md) separates advertised features from tested behaviour and [maps](../docs/research/signature-features.md) each promise to a failure check. |
+| Test calculation boundaries and extraction feasibility | Same available metadata. No switch observed. | High for the combined investigation. Medium would suffice for an isolated fixture or copy change. | Local commit `34581c6` adds [four tests](../tests/investigation-feasibility.test.js) and a [PDF probe](../experiments/read-handout.cjs). One Windows path error corrected. The results support manual confirmation. No causal claim about effort. |
+
+### Day 5 · 29 December 2026
+
+The runtime identified the GPT‑6 family. Exact variant, active effort, token counts and task timing were unavailable. Medium effort was recommended for reconciling documentation against Git history and test output. No setting change was confirmed. The [handoff](01-understand.md) separates measured CLI results from proposed browser checks. For the next trial, high effort is recommended for reviewing how revisions affect storage, copied text and exports.
+
 ## Before the next substantial task
 
 Keep the current model for continuity if available. Use medium for the rehearsal, straightforward fixtures and documentation. Consider high when deciding how conflicting claims, duplicate sources or deletions propagate into the draft. Reserve extra high for genuinely difficult cross-module failures or a critical release review. Low is sufficient for isolated copy edits.

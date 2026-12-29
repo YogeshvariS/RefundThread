@@ -18,6 +18,14 @@ An Indian online shopper can explain a refund discrepancy in under two minutes u
 | 6 | Prepare a follow-up | Preview a neutral editable message, timeline, source index and open questions. Every generated amount links to its inputs. Let the buyer review the report before exporting. Never send it automatically. |
 | 7 | Save and delete locally | A failed save is visible. Reopen a saved case with citations intact. Deletion removes associated source data. Warn that downloaded copies are separate. |
 
+## Day 4 scope proposal for owner review
+
+Start from the [four connected features](research/signature-features.md). A case has a title, seller, order, description, purchase context and buyer-controlled status. Create, edit, reopen and delete locally. Add a compact searchable list with status filters after the single-case path. Keep the resettable fictional demo in a distinct namespace.
+
+Support manual notes and bounded PDF and image previews with stable references. Prefer PDF text suggestions. Keep unreviewed fields, ambiguous dates and failed extractions out of totals. Record cash, store credit and agreed deductions separately. Require explicit terms and a destination match before comparing like amounts. In a mixed or ambiguous arrangement show separate entries and request review. Never subtract a fee twice.
+
+A report should include a short cover and summary, order context, dated timeline, calculation, conflicts, missing proof, editable request, source index and page numbers. Default to references only. Preview and explicitly select any permitted attachments. Do not promise automatic redaction or filing. The [planned walkthrough](problem-statement.md) requires all dependent views to refresh after a confirmed ₹600 posting. The separate full-settlement test starts from the same initial difference.
+
 ## Tests that matter
 
 Use the [fictional records](research/buyer-cards.md) as examples, separately from the participant exercise.
@@ -28,6 +36,8 @@ Use the [fictional records](research/buyer-cards.md) as examples, separately fro
 | A after linking | Count 399900 paise once with both citations. A3 minus that payment gives 100000 paise for review. A5 does not settle it. |
 | B after linking | Use B5, not the 350000 paise invoice. B2 and B4 together support one 260000 paise credit. Difference 60000 paise. |
 | C | C2 and C3 provide no posted credit. Payment confirmation missing. No numeric difference. |
+| E05 and E06 with E07 previewed | Show 40000 paise in the preview only. Discard and reload with 100000 paise still confirmed. |
+| E07 confirmed from its source | Show 459900 paise received and 40000 paise for review. Cite E05, E06 and E07. |
 | A with an additional distinct, confirmed 100000 paise credit | Show zero. Retire the previous request for clarification. |
 | Two conflicting promises, earlier credit, unresolved candidate or invalid record | Explain what needs review. Do not select a winner or show an unsupported balance. |
 

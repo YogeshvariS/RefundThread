@@ -1,0 +1,156 @@
+/* Local case library, single-order editor and shared navigation */
+.bar nav, .bar nav button, .dashboard-title, .saved-row, .row-info, .search-tools, .milestone, .item-icon, .no-cases {
+  display: flex;
+  align-items: center;
+}
+.bar nav { margin-left: 38px; gap: 25px; height: 100% }
+.bar nav button { height: 100%; position: relative; font-size: 14px; color: #526579; padding-inline: 3px }
+.bar nav button[aria-current], .bar nav button:hover { color: var(--teal) }
+.bar nav button[aria-current]::after { content: ''; height: 3px; background: var(--teal); position: absolute; bottom: 0; left: 0; right: 0; border-radius: 4px 4px 0 0 }
+.bar nav button:focus-visible { outline-offset: -4px }
+.dashboard-title { margin: 40px 0 24px; justify-content: space-between; gap: 12px }
+.dashboard-title h1 { font-size: 32px }
+.dashboard-title p { color: var(--muted); margin-top: 5px }
+.dashboard-title .primary { min-height: 44px; flex-shrink: 0 }
+.first-case {
+  min-height: 465px; display: flex; flex-direction: column; justify-content: center;
+  align-items: center; padding: 40px 20px; text-align: center;
+  background: radial-gradient(ellipse 50% 70% at 50% 25%, #f4fcfa, white);
+}
+.empty-art { width: min(240px, 75%); margin-bottom: 21px }
+.first-case h2 { font-size: 24px; letter-spacing: -.7px }
+.first-case p { font-size: 15px; max-width: 420px; margin-top: 9px; color: var(--muted) }
+.first-case .actions { margin-top: 25px }
+.first-case button { min-height: 44px }
+.case-list { overflow: hidden }
+.search-tools { justify-content: space-between; padding: 20px 24px; gap: 12px }
+.search-tools label { position: relative; display: flex; align-items: center; min-width: 0 }
+.search-tools label:first-child { flex: 1; max-width: 440px }
+.search-tools svg { color: var(--muted); position: absolute; left: 12px; pointer-events: none }
+.search-tools input, .search-tools select, .case-form select, .case-form input, .case-form textarea {
+  height: 42px; margin: 0; padding: 9px 12px; background: white; border: 1px solid #cfdbe3; font-family: inherit;
+  font-size: 14px; font-weight: 450; border-radius: 8px; color: #132e42; width: 100%; min-width: 0;
+}
+.search-tools input, .search-tools select { padding-left: 38px }
+.search-tools select { padding-right: 24px }
+.saved-row, .list-labels {
+  display: grid; grid-template-columns: minmax(0, 1fr) 17% 18% 15% 18px;
+  gap: 14px; padding: 19px 25px; text-decoration: none; color: inherit; border-top: 1px solid #e8eef2;
+}
+.list-labels { background: #f7f9fb; padding-block: 10px; color: var(--muted); font-size: 12px; font-weight: 600 }
+.saved-row:hover { background: #f6fbfa }
+.saved-row:focus-visible { outline-offset: -3px }
+.saved-row b { font-weight: 630; font-size: 15px; overflow-wrap: anywhere }
+.saved-row time, .saved-row > svg { color: var(--muted); font-size: 13px }
+.row-info { gap: 14px; min-width: 0 }
+.row-info > div { min-width: 0 }
+.row-info b, .row-info small { display: block; text-overflow: ellipsis; white-space: nowrap; overflow: hidden }
+.item-icon { justify-content: center; flex-shrink: 0; width: 44px; height: 44px; background: #e9f4f5; color: #006e69; border-radius: 12px }
+.item-icon svg.lucide { width: 21px; height: 21px }
+.state { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 12px; font-size: 12px;
+  color: #465d72; background: #edf2f6; white-space: nowrap; font-weight: 590; justify-self: start }
+.state[data-state="To review"] { color: #8e5800; background: #fff2d7 }
+.state[data-state="Needs evidence"] { color: #37559d; background: #edf1ff }
+.state[data-state="Matched"] { color: #006654; background: #daf6ec }
+.state svg.lucide { width: 14px; height: 14px }
+.no-cases { flex-direction: column; padding: 56px 16px; gap: 10px; color: var(--muted); text-align: center; border-top: 1px solid var(--line) }
+.loading { padding-top: 70px; text-align: center; color: var(--muted) }
+.manual .back { margin: 18px 0 12px -6px }
+.manual .case-row { margin-top: 0 }
+.manual .case-title { min-width: 0; overflow-wrap: anywhere }
+.manual .case-title > div { flex-wrap: wrap; row-gap: 3px }
+.manual .product, .manual .tools { flex-shrink: 0 }
+.manual .delete-case:hover { color: #a22e2e; background: #ffebeb }
+.manual .action { background: white }
+.manual .action h2 { margin-bottom: 10px }
+.milestone { justify-content: flex-start; gap: 8px; padding-block: 12px; min-height: 60px; color: #384e62; font-weight: 540 }
+.milestone + .milestone { border-top: 1px solid #e8eef2 }
+.milestone > svg { color: #677c8b }
+.milestone button { margin-left: auto; font-size: 13px; min-height: 36px; padding-inline: 11px; gap: 4px; max-width: 55%; overflow-wrap: anywhere }
+.hint, .safe { display: flex; gap: 8px; padding: 12px; border-radius: 9px; align-items: flex-start; color: #456376; background: #f1f7f8; line-height: 1.5; font-weight: 430; font-size: 13px }
+.hint svg, .safe svg { margin-top: 2px; color: #13776d }
+.manual .metric { min-width: 0; max-width: 30% }
+.manual .metric button { max-width: 100% }
+.manual .metric button span { flex-wrap: wrap; overflow-wrap: anywhere; max-width: 100% }
+.manual .metric strong { max-width: 100% }
+.manual .event-body { min-width: 0; overflow-wrap: anywhere }
+.manual .event time { align-self: center }
+.manual .event time small { margin-top: 0; font-size: 11px }
+.manual .event { min-height: 77px }
+.manual .draft p, .manual-dialog { overflow-wrap: anywhere }
+.manual main > .alert { margin: 20px 0 }
+dialog:has(.manual-dialog) { width: min(560px, 94vw); max-height: 92dvh; overscroll-behavior: contain }
+.manual-dialog .alert { position: sticky; z-index: 2; top: 0; margin: 12px 0; border: 1px solid #ead3a3 }
+.case-form:not([hidden]), .case-form .fields { display: grid; gap: 16px }
+.case-form .fields { grid-template-columns: repeat(2,minmax(0,1fr)) }
+.case-form label { min-width: 0; font-size: 13px; font-weight: 610 }
+.case-form label > span { font-weight: 420; color: var(--muted) }
+.case-form :is(input, textarea, select) { display: block; margin-top: 6px }
+.case-form :disabled { background: #f2f6f8; color: #5d7182 }
+.case-form textarea { resize: vertical; min-height: 64px; height: auto; line-height: 1.5 }
+.case-form input::placeholder, .case-form textarea::placeholder { color: #6a7b8d }
+.case-form .actions { margin-top: 0 }
+.case-form .actions button { min-width: 108px }
+.manual-dialog blockquote { white-space: pre-wrap }
+.proof-list { margin: 12px 0 0; display: grid; gap: 8px }
+.proof-list > div { display: flex; justify-content: space-between; gap: 16px }
+.proof-list dt { color: var(--muted); flex-shrink: 0 }
+.proof-list dd { margin: 0; font-weight: 620; text-align: right }
+
+@media(max-width: 950px) {
+  .bar nav { gap: 15px; margin-left: 20px }
+  .manual .case-row { flex-wrap: wrap }
+  .manual .case-title { flex: 1 }
+  .manual .tools { gap: 7px }
+  .manual .tools .outline { padding-inline: 10px }
+  .saved-row,.list-labels { grid-template-columns: minmax(0,1fr) 135px 105px 13px; gap: 12px; padding-inline: 18px }
+  .saved-row time, .list-labels span:last-child { display: none }
+}
+@media(max-width: 700px) {
+  .bar { height: auto; min-height: 60px; gap: 0; flex-wrap: wrap }
+  .brand { min-height: 56px }
+  .bar nav { order: 3; flex: 0 0 100%; height: 42px; margin: 0; gap: 22px }
+  .bar nav button { font-size: 13px }
+  .bar .guide { margin-left: auto }
+  .bar .privacy { display: flex; margin-left: auto; font-size: 12px }
+  .privacy + .guide { margin-left: 8px }
+  .dashboard-title { margin: 25px 0 18px; align-items: start }
+  .dashboard-title h1 { font-size: 25px }
+  .dashboard-title p { font-size: 13px }
+  .dashboard-title .primary { min-height: 40px }
+  .search-tools { align-items: stretch; padding: 14px; flex-direction: column; gap: 9px }
+  .search-tools label:first-child { max-width: none }
+  .search-tools input, .search-tools select { width: 100%; font-size: 14px }
+  .list-labels { display: none }
+  .saved-row { grid-template-columns: minmax(0,1fr) minmax(70px,33%) 14px; gap: 10px; padding: 16px 13px }
+  .row-info { grid-column: 1/3; grid-row: 1; gap: 10px }
+  .saved-row .state { grid-column: 1; grid-row: 2; margin-left: 54px; font-size: 11px }
+  .saved-row > b { grid-column: 2; grid-row: 2; text-align: right; font-size: 13px }
+  .saved-row > svg { grid-column: 3; grid-row: 1/3 }
+  .manual .case-row .tools { margin-top: 8px; width: 100% }
+  .manual .case-title > div { font-size: 12px }
+  .manual .case-row .tools button { font-size: 12px; padding-inline: 6px }
+  .manual .back { margin-top: 8px; margin-bottom: 6px }
+  .manual .metric { max-width: 100% }
+  .first-case { min-height: 380px }
+  .first-case h2 { font-size: 21px }
+  .first-case p { font-size: 14px }
+  .first-case .actions { flex-direction: column; width: min(280px,100%) }
+  .first-case button { width: 100% }
+  .manual .hint { font-size: 12px }
+  .manual .event-value { font-size: 12px }
+  .manual .case-title h1 { font-size: 21px }
+  .manual-dialog .case-form .fields { grid-template-columns: 1fr }
+  .case-form :is(input, textarea, select) { font-size: 16px }
+  .case-form .actions, .review-proof .actions { background: #fff; position: sticky; bottom: -1px; padding: 9px 0; border-top: 1px solid var(--line) }
+  .manual-dialog .actions { flex-wrap: wrap }
+  .manual-dialog .actions > button { flex: 1; font-size: 13px; padding-inline: 7px }
+  .case-form .actions > .primary { flex: 1.5 }
+}
+@media(max-width: 370px) {
+  .bar .privacy { font-size: 11px; gap: 4px }
+  .milestone { font-size: 12px; gap: 4px }
+  .milestone button { font-size: 12px; padding: 0 7px }
+  .review-proof .actions > button { font-size: 12px }
+  .saved-row .state { margin-left: 0 }
+}

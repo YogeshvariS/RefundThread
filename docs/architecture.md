@@ -20,6 +20,12 @@ The original two-event CLI is a small, tested calculator for entries already vet
 
 The [browser prototype](../codex-evidence/02-browser-trial.md) connects the domain and CLI fixtures through [Vite aliases](../vite.config.mts). The component tree holds the current working copy and a preview flag. A prospective snapshot exists only during calculation. The confirmed message derives from the actual events at the time of the action. [IndexedDB](../web/storage.ts) uses one versioned entry per demo and checks the current revision token before a save, deletion, copy or download. No blobs, real documents, remote account or continuous synchronization are in scope for this trial.
 
+## Manual case workspace · 30 December 2026
+
+The [manual case model](../web/manual.ts) converts a reviewed order and its records into the existing domain snapshot. Each payment keeps its exact reference and source locator. Reference comparison also catches formatting changes. Original demo data remains isolated. The [manual store](../web/case-store.ts) keeps each order, source notes and records under a generated ID in the separate `refundthread-cases` IndexedDB database. The directory reads records locally and recomputes the comparison. The URL fragment includes only an opaque case ID.
+
+Each successful write replaces the revision token. Save, deletion, copy and download compare the expected token with the stored one. A failed write leaves the review open. No derived amounts or draft copies are stored. The directory currently reads all manual cases, which suits small local collections. Evaluate indexing before scaling.
+
 ## First implementation sequence
 
 1. Implemented the [Node demo](../demo.js) and [case tests](../tests/review-case.test.js) for A, B and C. They exercise conflicts and corrections without UI or storage. The original CLI remains runnable.

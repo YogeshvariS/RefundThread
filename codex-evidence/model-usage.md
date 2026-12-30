@@ -38,6 +38,10 @@ The runtime identified the GPT‑6 family. Exact variant, active effort, token c
 
 The runtime identified the GPT‑6 family. Recommended high effort before the browser trial because calculation, storage, focus and exported evidence must agree across revisions. The selected variant, actual effort, tokens and task duration were unavailable. No model change confirmed. [Results](02-browser-trial.md) document the failed storage simulation and retest. They do not measure the effect of effort.
 
+### Day 7 milestone · 30 December 2026
+
+The runtime identified the GPT‑6 family. High effort was recommended for monetary validation, revision conflicts and recovery in a multi-case workspace. Exact variant, selected effort, tokens and task duration were unavailable. No model change confirmed. [Manual case evidence](03-manual-cases.md) records the observed outcomes independently of the recommendation.
+
 ## Before the next substantial task
 
 Keep the current model for continuity if available. Use medium for the rehearsal, straightforward fixtures and documentation. Consider high when deciding how conflicting claims, duplicate sources or deletions propagate into the draft. Reserve extra high for genuinely difficult cross-module failures or a critical release review. Low is sufficient for isolated copy edits.

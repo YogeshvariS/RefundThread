@@ -88,3 +88,12 @@ The owner approved the architecture and took responsibility for buyer validation
 - [Trial and retests](02-browser-trial.md) cover 30 passing Node tests and ten browser cases per build. Initial denial simulation failed twice, then passed after restoring Chrome's original property. [Model record](model-usage.md) and [capability matrix](capability-matrix.md) updated.
 - [Internal estimate](scorecard.md) rose from 30 to 37. Added three lifecycle points for a repeatable local test and retest, two capability points for real browser checks and storage failure simulation, and two craft points for working source corrections and preview isolation. No increase for model settings, originality or buyer evidence.
 - Next, verify the single-order manual entry path, identity checks and real phone usability. Keep the prototype local. Find this milestone with `git log -1 --diff-filter=A --format="%h %cI %s" -- codex-evidence/02-browser-trial.md`.
+
+## 30 December 2026 · Day 7 milestone · Build, Review, Test, Automate and Document
+
+The owner requested manual case creation and management and kept buyer validation separate. The internal target is 20 January 2027, 21 calendar days away.
+
+- Added [My cases](../web/Dashboard.tsx), [manual records](../web/manual.ts), a review step before saving and local management by order. Reused the existing demo calculator. Manual citation labels and record locations come from the buyer. The directory and demo stores are separate.
+- The [full check](../package.json) passed 30/30 Node tests, type-checking, the production build and 30/30 browser checks. [Day 7 evidence](03-manual-cases.md) covers exact paise, duplicate references, source removal, stale tabs and storage quota recovery. Checked desktop and 360 px layouts with fictional data. No physical phone or independent buyer session.
+- [Internal estimate](scorecard.md) moved from 37 to 40. Added one lifecycle point for an order from creation through deletion, one capability point for automated multi-case testing and one craft point for the working manual workflow. No change for model settings or buyer evidence. See the [model record](model-usage.md) and [capability matrix](capability-matrix.md).
+- Next, review transfer identity and competing promises, then add bounded evidence previews. Keep new work local pending authorization. Locate the commit with `git log -1 --diff-filter=A --format="%h %cI %s" -- codex-evidence/03-manual-cases.md`.

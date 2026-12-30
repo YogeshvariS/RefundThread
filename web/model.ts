@@ -124,18 +124,19 @@ export function isAdjusted(data: Snapshot, e: Entry) {
 }
 
 // This takes the actual case only. The view never stores a second snapshot or cached draft.
-export function followUp(data: Snapshot) {
+export function followUp(data: Snapshot, order?: string) {
+  const prefix = order ? 'Regarding order ' + order + '. ' : ''
   const { totals, timeline, issues, missing } = reviewCase(data)
   if (issues.length) return ''
-  if (!totals) return missing.includes('Payment confirmation')
-    ? 'Could you share the payment confirmation, posting date and transaction reference for this refund?'
-    : 'Could you confirm the refund amount in writing?'
+  if (!totals) return prefix + (missing.includes('Refund promise')
+    ? 'Could you confirm the refund amount in writing?'
+    : 'Could you share the payment confirmation, posting date and transaction reference for this refund?')
   const promise = timeline.find(e => e.id === totals.promiseId)!
   const credits = timeline.filter(e => totals.creditIds.includes(e.id))
   if ([promise, ...credits].some(e => isAdjusted(data, e))) return ''
   const cite = (entries: Entry[]) => ' [' + ids(entries).join(', ') + ']'
-  const summary = 'You confirmed a ' + money(totals.promised) + ' refund' + cite([promise]) +
-    '. I can see ' + credits.map(e => money(e.paise) + ' posted on ' + shortDate(e.date) + cite([e])).join(' and ') + '. '
+  const summary = prefix + 'You confirmed a ' + money(totals.promised) + ' refund' + cite([promise]) +
+    '. I can see ' + credits.map(e => money(e.paise) + ' posted on ' + shortDate(e.date) + (order ? ' ' + e.date.slice(0, 4) : '') + cite([e])).join(' and ') + '. '
   if (totals.difference === 0) return summary + 'The amounts match.'
   return summary + 'Could you help me reconcile the ' + (totals.difference > 0 ? 'remaining ' : 'extra ') +
     money(totals.difference) + cite([promise, ...credits]) + '?'

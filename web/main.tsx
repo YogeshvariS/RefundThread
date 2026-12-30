@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  BookOpen, Check, ChevronDown, ChevronRight, CircleCheck, Database, Layers, RotateCcw, Save, ShieldCheck, Trash2,
+  Check, ChevronRight, CircleCheck, Database, RotateCcw, Save, Trash2,
 } from 'lucide-react'
 import '@fontsource-variable/inter/wght.css'
 import './style.css'
+import './manual.css'
+import { ManualWorkspace } from './ManualWorkspace'
+import { Navigation } from './Navigation'
+import { outputMessage } from './output'
 import { cases, followUp, initial, type CaseId, type Snapshot } from './model'
 import { storageMessage, store } from './storage'
 import { Product } from './Product'
@@ -104,18 +108,10 @@ function App() {
     void task(async () => {
       await store(id, 'check', token)
       const text = followUp(data)
-      if (!text) return
-      if (copy) {
-        try { await navigator.clipboard.writeText(text); setCopied(true) }
-        catch { setError('Clipboard access unavailable. Download the text instead.') }
-      } else {
-        const link = document.createElement('a')
-        link.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
-        link.download = 'refundthread-' + id + '.txt'
-        link.click()
-        window.setTimeout(() => URL.revokeObjectURL(link.href), 1000)
-        setNotice('Message exported as text.')
-      }
+      const result = await outputMessage(text, copy, id)
+      if (result === 'failed') setError('Clipboard access unavailable. Download the text instead.')
+      if (result === 'copied') setCopied(true)
+      if (result === 'downloaded') setNotice('Message exported as text.')
     })
   }
   function reset(remove: boolean) {
@@ -132,14 +128,9 @@ function App() {
   const view = { data, inspect }
   return <>
     <div inert={busy} aria-busy={busy}>
-      <header><div className="wrap bar">
-        <div className="brand"><img src="/mark.svg" width="36" height="36" alt=""/>Refund<span>Thread</span></div>
-        <button className="switch" onClick={() => setModal('Demo cases')}><Layers/>Demo cases<ChevronDown/></button>
-        <div className="privacy"><ShieldCheck/>Local only</div>
-        <button className="guide" aria-label="Quick guide" onClick={() => setModal('Quick guide')}>
-          <BookOpen/><span>Quick guide</span>
-        </button>
-      </div></header>
+      <Navigation demos={() => setModal('Demo cases')} guide={() => setModal('Quick guide')} home={() => {
+        if (!dirty || window.confirm('Discard unsaved demo changes and open My cases?')) window.location.hash = 'cases'
+      }}/>
       <main className="wrap">
         <div className="case-row">
           <Product id={id}/>
@@ -212,4 +203,15 @@ function App() {
   </>
 }
 
-createRoot(document.getElementById('root')!).render(<App/>)
+function Router() {
+  const [hash, setHash] = useState(location.hash)
+  useEffect(() => {
+    const route = () => setHash(location.hash)
+    window.addEventListener('hashchange', route)
+    return () => window.removeEventListener('hashchange', route)
+  }, [])
+  if (demoIds.some(key => hash === '#' + key)) return <App key={hash}/>
+  return <ManualWorkspace id={hash.startsWith('#case/') ? hash.slice(6) : undefined}/>
+}
+
+createRoot(document.getElementById('root')!).render(<Router/>)

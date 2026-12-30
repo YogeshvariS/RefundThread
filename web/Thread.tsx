@@ -73,6 +73,7 @@ const events = {
 
 export function Thread({ data, inspect }: View) {
   const [filter, setFilter] = useState('all')
+  const manual = data.sources.some(s => s.id === 'O1')
   const rows: { source: Source; entry?: Entry }[] = data.events.map(entry =>
     ({ source: data.sources.find(s => s.id === entry.citations[0].sourceId)!, entry }))
   rows.push(...data.sources.filter(s => s.id in contexts).map(source => ({ source })))
@@ -83,7 +84,7 @@ export function Thread({ data, inspect }: View) {
     <div className="card-head"><h2><GitPullRequest/>Evidence thread</h2>
       <label className="filter">
         <select aria-label="Filter evidence" value={filter} onChange={e => setFilter(e.target.value)}>
-          <option value="all">All events</option><option value="refunds">Refunds</option><option value="pending">Pending</option>
+          <option value="all">All events</option><option value="refunds">Refunds</option>{!manual && <option value="pending">Pending</option>}
         </select><ChevronDown/>
       </label>
     </div>
@@ -92,7 +93,7 @@ export function Thread({ data, inspect }: View) {
       const sources = entry ? ids([entry]) : [source.id]
       return <li key={source.id}>
         <button className="event" onClick={() => inspect(sources)}>
-          <time dateTime={source.date}>{shortDate(source.date)}</time>
+          <time dateTime={source.date}>{shortDate(source.date)}{manual && <small>{source.date.slice(0,4)}</small>}</time>
           <span className={'event-icon ' + (entry?.type || '')}><Icon/></span>
           <span className="event-body"><b>{title}</b>
             <small>{source.label} <span className="source-tag">{sources.join(' + ')}</span></small></span>
@@ -161,10 +162,11 @@ export function NextAction({ id, data, change, inspect, preview, setPreview }: A
   </section>
 }
 
-export function Draft({ data, inspect, output, copied }: View & { output: (copy: boolean) => void; copied: boolean }) {
-  const draft = followUp(data)
+export function Draft({ data, inspect, output, copied, order }: View & { output: (copy: boolean) => void; copied: boolean; order?: string }) {
+  const draft = followUp(data, order)
   return <section className="card draft">
     <h2><MessageCircle/>Follow-up message</h2>
+    {order && <small>Based on your manual entries. Check before sharing.</small>}
     {draft ? <>
       <p>{draft.split(/(\[[^\]]+\])/).map((part, i) => part.startsWith('[')
         ? <button className="cite" key={i} onClick={() => inspect(part.slice(1,-1).split(', '))}>{part}</button> : part)}</p>

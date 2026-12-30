@@ -76,3 +76,9 @@
 - The owner approved the proposed architecture. Built [four synthetic cases](web/model.ts), a [source panel](web/Panel.tsx), a [review workspace](web/Thread.tsx) and [local persistence](web/storage.ts). The trial uses the actual CLI engine. Both CLI demos retained their expected behaviour and 30/30 Node tests passed.
 - [Playwright checks](e2e/trial.spec.ts) ran against both development and production in Chrome. First run 14/16. Corrected the denial test's restore step and got 16/16. Added four passing keyboard and exact-money checks, for ten scenarios per build. [Evidence and screenshots](codex-evidence/02-browser-trial.md) describe coverage and limitations.
 - [Local automation](package.json) runs with `npm run check`. No hosted CI or release. Runtime observations concern bundled fictional sources, desktop Chrome and emulated viewport sizes. No physical phone, consumer data or new buyer findings.
+
+## 30 December 2026 · Day 7 milestone · manual case management
+
+- Confirmed public main and local main matched at [a482a17](https://github.com/YogeshvariS/RefundThread/commit/a482a17320fcbb8cfe421d8e4ceca573e008a552). Built the [manual workspace](web/ManualWorkspace.tsx), [dashboard](web/Dashboard.tsx), [review forms](web/CaseForms.tsx) and [separate IndexedDB store](web/case-store.ts). No new dependencies.
+- Ran `npm run check` with Node 26.15.0 and npm 11.21.3. All 30 Node tests and 30 Chrome checks passed, zero failures. TypeScript and the production build passed. Vite retained the two Lucide client-directive warnings from Day 6.
+- [Five new scenarios per build](e2e/manual.spec.ts) cover an order from scratch, exact paise, references and destination checks, search and lifecycle actions, a competing tab and quota recovery. The [Day 7 report](codex-evidence/03-manual-cases.md) includes synthetic screenshots and limitations. No external buyer contact or release.

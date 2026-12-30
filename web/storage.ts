@@ -3,9 +3,9 @@ import { checkScope, type Snapshot, type CaseId } from './model'
 type RecordV1 = { version: 1; token: string; data: Snapshot }
 type Action = 'read' | 'delete' | 'check' | Snapshot
 
-function openDatabase(): Promise<IDBDatabase> {
+export function openDatabase(name = 'refundthread-demo'): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('refundthread-demo', 1)
+    const request = indexedDB.open(name, 1)
     request.onupgradeneeded = () => request.result.createObjectStore('cases')
     request.onerror = () => reject(request.error)
     request.onblocked = () => reject(Error('Close other RefundThread tabs and retry.'))

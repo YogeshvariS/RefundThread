@@ -24,7 +24,15 @@ The [browser prototype](../codex-evidence/02-browser-trial.md) connects the doma
 
 The [manual case model](../web/manual.ts) converts a reviewed order and its records into the existing domain snapshot. Each payment keeps its exact reference and source locator. Reference comparison also catches formatting changes. Original demo data remains isolated. The [manual store](../web/case-store.ts) keeps each order, source notes and records under a generated ID in the separate `refundthread-cases` IndexedDB database. The directory reads records locally and recomputes the comparison. The URL fragment includes only an opaque case ID.
 
-Each successful write replaces the revision token. Save, deletion, copy and download compare the expected token with the stored one. A failed write leaves the review open. No derived amounts or draft copies are stored. The directory currently reads all manual cases, which suits small local collections. Evaluate indexing before scaling.
+Each successful write replaces the revision token. Save, deletion, copy and download compare the expected token with the stored one. A failed write leaves the review open. No derived amounts or draft copies are stored. The directory reads all manual case metadata and records for small local collections.
+
+## Evidence review · 31 December 2026
+
+- [Manual records](../web/manual.ts) produce immutable snapshots. The dashboard derives summaries once per list, while the timeline, amounts and message reuse the same review. A new revision gets a new snapshot. Weak maps allow unused snapshots to be released.
+- Database version 2 adds seller/order and destination/reference indexes to the existing case store. An upgrade cursor populates the keys on earlier orders. Single-case actions read by ID. Index checks and changes share one transaction. A stale revision or failed write aborts the transaction.
+- A second store holds one blob per case ID and source ID. The case stores media type, size, page number and page count. [File selection](../web/FilePanel.tsx) loads one source on demand. Explicit save, replacement, detachment, source removal and case deletion update both stores together. A failed save leaves the previous revision intact.
+- [Preview code](../web/preview.ts) checks the header, declared type, extension and byte limit. For images it reads dimensions before decoding and checks the bitmap again. PDF.js loads on demand with a bundled worker, no annotation layer or interactive document viewer. The page renders to a canvas with a 1,600 pixel long-side limit. A 15-second timer abandons the preview. These controls limit exposure. They cannot bound all parser memory or authenticate the contents.
+- The [checklist](../web/Checklist.tsx) reflects the selected promise, reviewed postings and outstanding questions. Attachments never set a field. Text suggestions must remain separate from confirmed values.
 
 ## First implementation sequence
 

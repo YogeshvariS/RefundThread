@@ -2,7 +2,7 @@ import { useState } from 'react'
 import {
   ArrowDownLeft, ArrowUpRight, Box, Camera, Check, ChevronDown, ChevronRight, CircleCheck,
   Copy, Download, Equal, FileText, GitPullRequest, Landmark, MessageCircle, Minus, Package,
-  ReceiptText, Split, Timer, Undo2,
+  ReceiptText, Split, Timer, Undo2, Paperclip,
 } from 'lucide-react'
 import {
   candidate, followUp, ids, isAdjusted, linkCredits, money, reviewCase, shortDate, withCredit,
@@ -71,11 +71,14 @@ const events = {
   promise: ['Refund promised', MessageCircle], initiated: ['Refund initiated', Timer],
 } as const
 
-export function Thread({ data, inspect }: View) {
+export function Thread({ data, inspect, attachments }: View & { attachments?: Record<string, unknown> }) {
   const [filter, setFilter] = useState('all')
   const manual = data.sources.some(s => s.id === 'O1')
+  const byId = new Map(data.sources.map(source => [source.id, source]))
+  const multiple = manual && data.events.filter(e => e.type === 'promise').length > 1
+  const deciding = multiple && !data.events.some(e => e.type === 'promise' && e.status === 'excluded')
   const rows: { source: Source; entry?: Entry }[] = data.events.map(entry =>
-    ({ source: data.sources.find(s => s.id === entry.citations[0].sourceId)!, entry }))
+    ({ source: byId.get(entry.citations[0].sourceId)!, entry }))
   rows.push(...data.sources.filter(s => s.id in contexts).map(source => ({ source })))
   rows.sort((a, b) => b.source.date.localeCompare(a.source.date))
   const visible = rows.filter(r => filter === 'all' ||
@@ -95,10 +98,15 @@ export function Thread({ data, inspect }: View) {
         <button className="event" onClick={() => inspect(sources)}>
           <time dateTime={source.date}>{shortDate(source.date)}{manual && <small>{source.date.slice(0,4)}</small>}</time>
           <span className={'event-icon ' + (entry?.type || '')}><Icon/></span>
-          <span className="event-body"><b>{title}</b>
+          <span className="event-body"><b>{title}{sources.some(id => attachments?.[id]) &&
+            <Paperclip className="attachment-mark" aria-label="File attached" aria-hidden="false"/>}</b>
             <small>{source.label} <span className="source-tag">{sources.join(' + ')}</span></small></span>
           <span className="event-value">{entry && <>
             {money(entry.paise)}
+            {multiple && entry.type === 'promise' && <small className={'decision-badge ' + (deciding ? 'undecided' : entry.status)}>
+              {deciding ? 'Review' : entry.status === 'excluded' ? 'Alternative' : 'Selected'}
+            </small>}
+            {manual && sources.length > 1 && <small>Counted once</small>}
             {entry.status === 'pending' ? <small>Pending</small> : isAdjusted(data, entry) && <small>Buyer edit</small>}
           </>}</span>
           <ChevronRight/>
@@ -174,6 +182,7 @@ export function Draft({ data, inspect, output, copied, order }: View & { output:
         <button className="text-button" onClick={() => output(true)}>{copied ? <><Check/>Copied</> : <><Copy/>Copy message</>}</button>
         <button className="icon-button" aria-label="Download message as text" title="Download text" onClick={() => output(false)}><Download/></button>
       </div>
-    </> : <p>Resolve pending decisions and check that amounts match the original records to prepare a message.</p>}
+    </> : <p>{order ? 'Resolve the evidence checklist before copying or downloading a message.' :
+      'Resolve pending decisions and check that amounts match the original records to prepare a message.'}</p>}
   </section>
 }

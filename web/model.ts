@@ -26,7 +26,17 @@ export type Review = {
   issues: { code: string; eventIds: string[] }[]
   totals: null | { promised: number; received: number; difference: number; promiseId: string; creditIds: string[] }
 }
-export const { reviewCase, linkCredits, removeSource, correctEvent } = engine
+export const { linkCredits, removeSource, correctEvent } = engine
+
+// Each action creates a fresh snapshot. The timeline, overview and draft share its review.
+const reviews = new WeakMap<Snapshot, Review>()
+export function reviewCase(data: Snapshot): Review {
+  const known = reviews.get(data)
+  if (known) return known
+  const result = engine.reviewCase(data)
+  reviews.set(data, result)
+  return result
+}
 
 export function decimal(paise: number) {
   const n = String(Math.abs(paise)).padStart(3, '0')

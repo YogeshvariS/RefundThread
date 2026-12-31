@@ -82,3 +82,9 @@
 - Confirmed public main and local main matched at [a482a17](https://github.com/YogeshvariS/RefundThread/commit/a482a17320fcbb8cfe421d8e4ceca573e008a552). Built the [manual workspace](web/ManualWorkspace.tsx), [dashboard](web/Dashboard.tsx), [review forms](web/CaseForms.tsx) and [separate IndexedDB store](web/case-store.ts). No new dependencies.
 - Ran `npm run check` with Node 26.15.0 and npm 11.21.3. All 30 Node tests and 30 Chrome checks passed, zero failures. TypeScript and the production build passed. Vite retained the two Lucide client-directive warnings from Day 6.
 - [Five new scenarios per build](e2e/manual.spec.ts) cover an order from scratch, exact paise, references and destination checks, search and lifecycle actions, a competing tab and quota recovery. The [Day 7 report](codex-evidence/03-manual-cases.md) includes synthetic screenshots and limitations. No external buyer contact or release.
+
+## 31 December 2026 · Day 8 milestone · evidence review
+
+- Confirmed GitHub main at [3a700d4](https://github.com/YogeshvariS/RefundThread/commit/3a700d4fcc0312e09c284f84115ff098e459f407). Built the next milestone on the local `feat/evidence-review` branch. The owner is managing buyer validation separately.
+- Added [promise decisions and a checklist](web/Checklist.tsx), [reviewed payment linking](web/CaseForms.tsx) and [local previews](web/FilePanel.tsx). Kept original file bytes out of the case list and the message. Upgraded older orders with indexes for duplicate checks.
+- [Evidence and screenshots](codex-evidence/04-evidence-review.md) cover a ₹600 difference, the change to ₹400 after a corrected promise, and a linked payment that counts once. [Browser tests](e2e/manual.spec.ts) check source edits and removal, PDF pages, image limits, storage rollback and access across 100 orders. The final run passed 30/30 Node tests, the type check, the build and 42/42 browser checks across two builds. No external buyer contact or deployment.

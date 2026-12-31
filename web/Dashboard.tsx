@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ArrowRight, Check, ChevronRight, FolderOpen, Plus, Search, ShieldCheck, ShoppingBag, SlidersHorizontal } from 'lucide-react'
 import { describeCase, snapshotOf, type ManualCase } from './manual'
 import { money, reviewCase } from './model'
@@ -33,8 +33,10 @@ function EmptyArt() {
 export function Dashboard({ rows, create, demo }: { rows: ManualCase[]; create: () => void; demo: () => void }) {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('All statuses')
-  const shown = rows.filter(item => {
-    const status = describeCase(item)
+  const summaries = useMemo(() => rows.map(item => ({
+    item, status: describeCase(item), result: reviewCase(snapshotOf(item)).totals,
+  })), [rows])
+  const shown = summaries.filter(({item, status}) => {
     return (filter === 'All statuses' || filter === status) &&
       [item.title, item.seller, item.order].some(s => s.toLowerCase().includes(query.trim().toLowerCase()))
   })
@@ -57,14 +59,12 @@ export function Dashboard({ rows, create, demo }: { rows: ManualCase[]; create: 
           value={query} onChange={e => setQuery(e.target.value)}/></label>
         <label><SlidersHorizontal/>
           <select aria-label="Filter by status" value={filter} onChange={e => setFilter(e.target.value)}>
-            {['All statuses','Needs evidence','To review','Matched','Closed'].map(f => <option key={f}>{f}</option>)}
+            {['All statuses','Decision needed','Needs evidence','To review','Matched','Closed'].map(f => <option key={f}>{f}</option>)}
           </select>
         </label>
       </div>
       <div className="list-labels"><span>Order</span><span>Status</span><span>Difference</span><span>Updated</span></div>
-      {shown.map(item => {
-        const status = describeCase(item)
-        const result = reviewCase(snapshotOf(item)).totals
+      {shown.map(({item, status, result}) => {
         return <a className="saved-row" key={item.id} href={'#case/' + item.id}>
           <div className="row-info">
             <span className="item-icon"><ShoppingBag/></span>

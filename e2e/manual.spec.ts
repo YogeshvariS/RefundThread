@@ -220,3 +220,306 @@ test('failed save preserves the confirmed case and allows retry from the review 
   await page.reload()
   await expect(summary(page)).toContainText('₹2,200')
 })
+
+async function another(page: Page, amount: string, date = '2026-12-14') {
+  await button(page, 'Add another').click()
+  await field(page, 'date').fill(date)
+  await field(page, 'amount').fill(amount)
+  await field(page, 'label').fill('Seller email')
+  await field(page, 'location').fill('Message 2')
+  await button(page, 'Review promise').click()
+  await button(page, 'Confirm promise').click()
+  await expect(dialog(page)).toHaveCount(0)
+}
+
+test('competing promises pause totals and export until a reasoned decision, reset on edits', async ({page}) => {
+  await page.goto('/')
+  await order(page)
+  await add(page, '3200')
+  await add(page, '2600', 'TX-35')
+  await another(page, '3000')
+  await expect(summary(page)).toContainText('Review needed')
+  await expect(summary(page)).not.toContainText('₹')
+  await expect(button(page, 'Copy message')).toHaveCount(0)
+  await expect(button(page, 'Download message as text')).toHaveCount(0)
+  await list(page)
+  await page.getByLabel('Filter by status').selectOption('Decision needed')
+  await page.getByRole('link', {name: /Travel keyboard/}).click()
+  await button(page, 'Compare promises').click()
+  await field(page, 'choice').last().check()
+  await expect(button(page, 'Use selected promise')).toBeDisabled()
+  await page.getByLabel('Why does this promise apply?').fill('Seller corrected the chat in writing.')
+  await button(page, 'Use selected promise').click()
+  await expect(summary(page)).toContainText('₹400')
+  await page.reload()
+  await expect(message(page)).toContainText('[P3, C2]')
+  await expect(message(page)).not.toContainText('P1')
+  await expect(page.locator('.choice-note')).toContainText('Seller corrected')
+  await button(page, '[P3]').click()
+  await button(page, 'Edit record').click()
+  await field(page, 'amount').fill('3200')
+  await button(page, 'Review promise').click()
+  await button(page, 'Confirm changes').click()
+  await button(page, 'Compare promises').click()
+  await expect(dialog(page)).toContainText('same amount')
+  await expect(field(page, 'choice').last()).not.toBeChecked()
+  await button(page, 'Cancel').click()
+  await button(page, /Refund promised.*P3/).click()
+  await button(page, 'Remove record').click()
+  await button(page, 'Confirm removal').click()
+  await expect(summary(page)).toContainText('₹600')
+  await expect(message(page)).toContainText('[P1, C2]')
+})
+
+test('360 px • two sources, one payment, explicit recheck after removal', async ({page}) => {
+  await page.setViewportSize({width: 360, height: 800})
+  await page.goto('/')
+  await order(page)
+  await add(page, '3200')
+  await add(page, '2600', 'TX-35')
+  await fillProof(page, '2500', 'tx 35')
+  await button(page, 'Review credit').click()
+  await expect(error(page)).toContainText('Possible duplicate')
+  await expect(button(page, 'Review as one credit')).toHaveCount(0)
+  await field(page, 'amount').fill('2600')
+  await field(page, 'location').fill(' line   TX-35 ')
+  await button(page, 'Review credit').click()
+  await expect(error(page)).toContainText('already supports')
+  await field(page, 'location').fill('Alert 2')
+  await button(page, 'Review credit').click()
+  await button(page, 'Review as one credit').click()
+  await expect(dialog(page).locator('article')).toHaveCount(2)
+  await button(page, 'Link and count once').click()
+  await expect(message(page)).toContainText('[C2, C3]')
+  await page.reload()
+  await expect(summary(page)).toContainText('₹600')
+  await expect(page.locator('.event').filter({hasText: 'Credit posted'})).toHaveCount(1)
+  await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 360)
+  await button(page, '[C2, C3]').click()
+  await button(page, 'Remove record').first().click()
+  await button(page, 'Remove and reconfirm').click()
+  await expect(message(page)).toContainText('[P1, C3]')
+  await expect(summary(page)).toContainText('₹600')
+  await another(page, '3000', '2026-12-19')
+  await button(page, 'Compare promises').click()
+  await expect(field(page, 'choice').last()).toBeDisabled()
+})
+
+test('Day 7 upgrade preserves saved orders and detects a reused transfer across orders', async ({page}) => {
+  await page.goto('/#E')
+  await page.evaluate(() => new Promise<void>((resolve, reject) => {
+    const request = indexedDB.open('refundthread-cases', 1)
+    request.onupgradeneeded = () => request.result.createObjectStore('cases')
+    request.onerror = () => reject(request.error)
+    request.onsuccess = () => {
+      const db = request.result
+      const tx = db.transaction('cases', 'readwrite')
+      const scope = {order: 'OLD-1', destination: 'Bank account', currency: 'INR'}
+      const id = '47172947-b692-47d4-91a8-71c0bc006618'
+      tx.objectStore('cases').put({
+        ...scope, id, title: 'Saved lamp', seller: 'Example seller', description: '', paid: 200000,
+        purchased: '2026-12-01', version: 1, updated: 1, revision: 'original', closed: false, next: 4,
+        records: [
+          {...scope, id: 'P1', type: 'promise', date: '2026-12-12', paise: 180000, label: 'Email', location: '1', note: '', reference: ''},
+          {...scope, id: 'C2', type: 'refund', date: '2026-12-18', paise: 135000, label: 'Bank', location: '2', note: '', reference: 'REF-901'},
+          {...scope, id: 'C3', type: 'refund', date: '2026-12-19', paise: 25000, label: 'Bank', location: '2', note: '', reference: 'REF-902'},
+        ],
+      }, id)
+      tx.onabort = () => reject(tx.error)
+      tx.oncomplete = () => { db.close(); resolve() }
+    }
+  }))
+  await page.goto('/#cases')
+  await page.getByRole('link', {name: /Saved lamp/}).click()
+  await expect(summary(page)).toContainText('Review needed')
+  await expect(button(page, 'Copy message')).toHaveCount(0)
+  await button(page, 'Review credits').click()
+  await button(page, 'Edit record').last().click()
+  await field(page, 'location').fill('3')
+  await button(page, 'Review credit').click()
+  await button(page, 'Confirm changes').click()
+  await expect(summary(page)).toContainText('₹200')
+  await list(page)
+  await order(page)
+  await fillProof(page, '1600', 'ref.901')
+  await button(page, 'Review credit').click()
+  await button(page, 'Confirm credit').click()
+  await expect(error(page)).toContainText('another order')
+  await page.reload()
+  await expect(page.locator('.checklist')).toContainText('Posted credits (0)')
+})
+
+async function filesInStore(page: Page) {
+  return page.evaluate(() => new Promise<number>((resolve, reject) => {
+    const request = indexedDB.open('refundthread-cases')
+    request.onerror = () => reject(request.error)
+    request.onsuccess = () => {
+      const db = request.result
+      const query = db.transaction('files').objectStore('files').count()
+      query.onsuccess = () => { db.close(); resolve(query.result) }
+      query.onerror = () => reject(query.error)
+    }
+  }))
+}
+
+test('local PDF pages reopen at the saved citation and remain read-only on closed cases', async ({page}) => {
+  const requests: string[] = []
+  page.on('request', r => requests.push(r.url()))
+  await page.goto('/')
+  await order(page)
+  await add(page, '3200')
+  const original = await message(page).innerText()
+  await button(page, /Refund promised/).click()
+  await button(page, /Attach file/).click()
+  expect(requests.join(' ')).not.toContain('pdf.worker.min')
+  await page.locator('input[type=file]').setInputFiles('output/pdf/shopping-exercise.pdf')
+  await expect(dialog(page)).toContainText('Page 1 of 2')
+  await button(page, 'Zoom in').click()
+  await expect(page.getByRole('img', {name: /Preview of/})).toHaveAttribute('data-zoom', 'true')
+  await button(page, 'Fit width').click()
+  await button(page, 'Next page').click()
+  await expect(dialog(page)).toContainText('Page 2 of 2')
+  await expect(dialog(page).locator('canvas')).toBeVisible()
+  expect(await filesInStore(page)).toBe(0)
+  await button(page, 'Attach file').click()
+  await expect(dialog(page)).toHaveCount(0)
+  expect(await filesInStore(page)).toBe(1)
+  await page.reload()
+  await expect(message(page)).toHaveText(original, {useInnerText: true})
+  await button(page, 'Close case').click()
+  await expect(button(page, 'Reopen case')).toBeVisible()
+  await button(page, /Refund promised/).click()
+  await button(page, /View file.*Page 2/).click()
+  await expect(dialog(page)).toContainText('Page 2 of 2')
+  await expect(button(page, 'Remove file')).toHaveCount(0)
+  await expect(page.locator('input[type=file]')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await button(page, 'Delete case').click()
+  await button(page, 'Delete permanently').click()
+  await expect(button(page, 'New case')).toBeVisible()
+  expect(await filesInStore(page)).toBe(0)
+  expect(requests.filter(url => /^https?:/.test(url) && new URL(url).hostname !== '127.0.0.1')).toEqual([])
+})
+
+test('images and PDF limits, replacement, deletion and removal of attached records', async ({page, context}) => {
+  await page.goto('/')
+  await order(page)
+  await add(page, '3200')
+  const png = await page.screenshot()
+  const jpeg = await page.screenshot({type: 'jpeg'})
+  const input = page.locator('input[type=file]')
+  await button(page, /Refund promised/).click()
+  await button(page, /Attach file/).click()
+  const attach = button(page, 'Attach file')
+  const invalid = async (name: string, buffer: Buffer, reason: string) => {
+    await input.setInputFiles({name, mimeType: name.endsWith('.pdf') ? 'application/pdf' : 'image/png', buffer})
+    await expect(error(page)).toContainText(reason)
+    await expect(attach).toHaveCount(0)
+  }
+  await invalid('sample.png', Buffer.from('<svg/>'), 'valid PNG')
+  await invalid('huge.png', Buffer.alloc(5 * 1024 * 1024 + 1), '5 MiB')
+  await invalid('wrong.png', jpeg, 'must agree')
+  const huge = Buffer.from(png)
+  huge.writeUInt32BE(9000, 16)
+  await invalid('wide.png', huge, 'Dimensions')
+  await invalid('damaged.pdf', Buffer.from('%PDF-1.7\nbroken'), 'Cannot preview')
+  const blank = await context.newPage()
+  await blank.setContent('<div style="break-after:page">Sample</div>'.repeat(13))
+  await invalid('long.pdf', await blank.pdf(), '1 to 12 pages')
+  await blank.close()
+  expect(await filesInStore(page)).toBe(0)
+  await input.setInputFiles({name:'sample.png', mimeType:'image/png', buffer:png})
+  await attach.click()
+  await expect(dialog(page)).toHaveCount(0)
+  await button(page, /Refund promised/).click()
+  await button(page, /View file/).click()
+  await expect(dialog(page).locator('canvas')).toBeVisible()
+  await input.setInputFiles({name:'sample.jpg', mimeType:'image/jpeg', buffer:jpeg})
+  await button(page, 'Replace file').click()
+  await expect(dialog(page)).toHaveCount(0)
+  expect(await filesInStore(page)).toBe(1)
+  await button(page, /Refund promised/).click()
+  await button(page, /View file/).click()
+  await button(page, 'Remove file').click()
+  await button(page, 'Delete file permanently').click()
+  await expect(dialog(page)).toHaveCount(0)
+  expect(await filesInStore(page)).toBe(0)
+  await button(page, /Refund promised/).click()
+  await button(page, /Attach file/).click()
+  await input.setInputFiles({name:'sample.jpg', mimeType:'image/jpeg', buffer:jpeg})
+  await attach.click()
+  await expect(dialog(page)).toHaveCount(0)
+  await button(page, /Refund promised/).click()
+  await button(page, 'Remove record').click()
+  await button(page, 'Confirm removal').click()
+  await expect(button(page, 'Add promise')).toBeVisible()
+  expect(await filesInStore(page)).toBe(0)
+})
+
+test('search reads no attachments and one order opens by key even with 100 saved orders', async ({page}) => {
+  await page.goto('/')
+  await order(page)
+  await add(page, '3200')
+  await button(page, /Refund promised/).click()
+  await button(page, /Attach file/).click()
+  const png = await page.screenshot()
+  await page.locator('input[type=file]').setInputFiles({name:'sample.png', mimeType:'image/png', buffer:png})
+  // Simulate a failure after queuing the blob, before the updated case can commit.
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put
+    IDBObjectStore.prototype.put = function (value: unknown, key?: IDBValidKey) {
+      if (this.name === 'files') return put.call(this, value, key)
+      IDBObjectStore.prototype.put = put
+      throw new DOMException('Test quota', 'QuotaExceededError')
+    }
+  })
+  await button(page, 'Attach file').click()
+  await expect(error(page)).toContainText('Storage full')
+  expect(await filesInStore(page)).toBe(0)
+  await button(page, 'Attach file').click()
+  await expect(dialog(page)).toHaveCount(0)
+  expect(await filesInStore(page)).toBe(1)
+
+  await page.evaluate(() => new Promise<void>((resolve, reject) => {
+    const request = indexedDB.open('refundthread-cases')
+    request.onerror = () => reject(request.error)
+    request.onsuccess = () => {
+      const db = request.result
+      const tx = db.transaction('cases', 'readwrite')
+      const store = tx.objectStore('cases')
+      const first = store.getAll()
+      first.onsuccess = () => {
+        const row = first.result[0]
+        delete row.files
+        for (let i = 1; i < 100; i++) {
+          const id = crypto.randomUUID()
+          const order = 'CASE-' + i
+          const records = row.records.map((record: object) => ({ ...record, order }))
+          store.put({ ...row, id, order, records, sellerOrder: [row.seller.toLowerCase(), order.toLowerCase()] }, id)
+        }
+      }
+      tx.onabort = () => reject(tx.error)
+      tx.oncomplete = () => { db.close(); resolve() }
+    }
+  }))
+  await page.evaluate(() => {
+    const get = IDBObjectStore.prototype.get
+    const getAll = IDBObjectStore.prototype.getAll
+    IDBObjectStore.prototype.get = function (key) {
+      performance.mark(this.name + '.get')
+      return get.call(this, key)
+    }
+    IDBObjectStore.prototype.getAll = function (...args) {
+      performance.mark(this.name + '.getAll')
+      return getAll.apply(this, args)
+    }
+  })
+  await list(page)
+  await expect(page.locator('.saved-row')).toHaveCount(100)
+  await page.getByRole('searchbox').fill('KEY-71')
+  await expect(page.locator('.saved-row')).toHaveCount(1)
+  await page.locator('.saved-row').click()
+  await expect(summary(page)).toContainText('₹3,200')
+  expect(await page.evaluate(() => performance.getEntriesByType('mark').map(m => m.name)
+    .filter(s => /^(cases|files)\./.test(s)))).toEqual(['cases.getAll','cases.get'])
+})

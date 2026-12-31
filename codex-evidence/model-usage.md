@@ -42,6 +42,10 @@ The runtime identified the GPT‑6 family. Recommended high effort before the br
 
 The runtime identified the GPT‑6 family. High effort was recommended for monetary validation, revision conflicts and recovery in a multi-case workspace. Exact variant, selected effort, tokens and task duration were unavailable. No model change confirmed. [Manual case evidence](03-manual-cases.md) records the observed outcomes independently of the recommendation.
 
+### Day 8 milestone · 31 December 2026
+
+The runtime identified the GPT‑6 family. High effort was recommended for reference identity, competing promises, file handling and local data migration. The selected effort, exact variant, token counts and task duration were unavailable. No model switch was confirmed. The [review record](04-evidence-review.md) describes the failures, fixes and observed checks.
+
 ## Before the next substantial task
 
 Keep the current model for continuity if available. Use medium for the rehearsal, straightforward fixtures and documentation. Consider high when deciding how conflicting claims, duplicate sources or deletions propagate into the draft. Reserve extra high for genuinely difficult cross-module failures or a critical release review. Low is sufficient for isolated copy edits.

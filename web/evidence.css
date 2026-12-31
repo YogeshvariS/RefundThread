@@ -1,0 +1,48 @@
+.state[data-state="Decision needed"], .conflict-box { color: #854709; background: #fff4df }
+.checklist .step, .file-tip, .next-tip, .conflict-box b, .choice, .page-controls { display: flex; align-items: center; gap: 9px }
+.checklist .step { min-height: 73px; padding-block: 14px; color: #2b4759 }
+.checklist .step + .step { border-top: 1px solid var(--line) }
+.checklist .step > div { flex: 1; min-width: 0; overflow-wrap: anywhere }
+.checklist .step > svg { color: #147e70; flex: none }
+.checklist .step > button { font-size: 13px; min-height: 36px; gap: 4px; padding-inline: 10px; flex: none }
+.step .small-add, .step .source-link { color: var(--teal); font-size: 13px }
+.step .small-add:hover { background: #e8f8f3; border-radius: 8px }
+.step .source-link { display: flex; margin-top: 3px; text-align: left; gap: 4px }
+.step small, .files small, .choice small { color: var(--muted); font-size: 12px; display: block; line-height: 1.5; margin-top: 3px }
+.file-tip, .next-tip { align-items: flex-start; line-height: 1.5; font-size: 13px; margin-top: 6px; color: var(--muted); padding: 10px 0 0 }
+.file-tip svg, .next-tip svg { margin-top: 2px; flex-shrink: 0 }
+.next-tip, .choice-note, .duplicate { padding: 12px; background: #f1f8f7; border-radius: 9px; color: #245a59 }
+.checklist .choice-note { margin: 0 0 6px 25px; font-size: 13px; overflow-wrap: anywhere }
+.choice-note p, .conflict-box p { margin: 5px 0; font-size: 13px }
+.choice-note .text-button { padding: 0; min-height: 28px; font-size: 13px }
+.checklist .conflict-box { padding: 14px; border: 1px solid #f1dfbf; border-radius: 10px; margin-top: 16px }
+.conflict-box .primary { margin-top: 8px; width: 100% }
+.choices { padding: 0; min-width: 0; border: 0; margin: 0 }
+.choices legend { font-weight: 650; margin-bottom: 5px }
+.choices .choice { align-items: flex-start; border: 1px solid var(--line); padding: 14px; margin: 8px 0; border-radius: 9px; cursor: pointer }
+.choices .choice:has(:checked) { border-color: var(--teal); background: #effaf7 }
+.choices .choice input { accent-color: var(--teal); margin: 2px; width: 17px; height: 17px; flex: none }
+.choices .choice b { font-size: 16px; color: #173752 }
+.choice .source-tag { color: var(--teal); font-size: 12px }
+.choice q { display: block; margin-top: 5px }
+.choice .caution { color: #975103 }
+.duplicate .outline, .manual-dialog .file-button { margin-top: 10px }
+.manual .event-value .decision-badge { display: block; color: #965000 }
+.manual .event-value .decision-badge.excluded { color: #637083 }
+.manual .event-value .decision-badge.confirmed { color: var(--teal) }
+.manual .event .attachment-mark { width: 14px; height: 14px; margin-left: 6px; color: var(--teal); vertical-align: text-bottom }
+.files label { display: block; font-weight: 600; margin-top: 14px }
+.files input { display: block; font: inherit; font-size: 13px; font-weight: 450; border: 1px dashed #9cb7bf; border-radius: 8px; padding: 10px; width: 100%; margin-block: 6px }
+.files input::file-selector-button { color: var(--teal); font-weight: 600; background: #e8f6f4; border: none; border-radius: 6px; padding: 8px; margin-right: 10px; cursor: pointer }
+.page-controls { justify-content: center; margin-block: 8px; font-size: 13px }
+.files .file-preview { background: #edf2f5; border: 1px solid var(--line); max-height: 45dvh; overflow: auto; border-radius: 6px }
+.files [data-zoom="true"] canvas { width: 250% }
+.files .actions { position: sticky; bottom: -1px; background: white; padding-block: 8px }
+.files .page-controls .text-button { font-size: 12px }
+.files canvas { display: block; width: 100%; background: white }
+@media (max-width: 450px) {
+  .checklist .step { flex-wrap: wrap; gap: 6px }
+  .checklist .step > button { font-size: 12px; padding: 6px }
+  .checklist .step b { font-size: 13px }
+  .files input { font-size: 12px }
+}

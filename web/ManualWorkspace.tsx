@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  ArrowLeft, Check, ChevronRight, CircleCheck, CircleHelp, Edit3, FileText, LockKeyhole, Plus, ShoppingBag,
-  Trash2, Undo2, Wallet,
+  ArrowLeft, Check, ChevronRight, CircleCheck, Edit3, LockKeyhole, ShoppingBag,
+  Trash2, Undo2,
 } from 'lucide-react'
-import { caseStore } from './case-store'
+import { caseStore, type Upload } from './case-store'
+import { Checklist, PromiseDecision } from './Checklist'
+import { FilePanel } from './FilePanel'
+import './evidence.css'
 import { explain, snapshotOf, type ManualCase, type Proof } from './manual'
-import { cases, followUp, money, reviewCase, type CaseId } from './model'
+import { cases, followUp, reviewCase, type CaseId } from './model'
 import { Dashboard } from './Dashboard'
 import { OrderForm, ProofForm, Records } from './CaseForms'
 import { Navigation } from './Navigation'
@@ -14,7 +17,7 @@ import { Draft, Overview, Thread } from './Thread'
 import { outputMessage } from './output'
 
 type Dialog = 'New case' | 'Edit case' | 'Add promise' | 'Add credit' | 'Edit record' |
-  'Source details' | 'Delete case' | 'Quick guide' | 'Demo cases'
+  'Source details' | 'Choose promise' | 'Source file' | 'Delete case' | 'Quick guide' | 'Demo cases'
 
 export function ManualWorkspace({ id }: { id?: string }) {
   const [rows, setRows] = useState<ManualCase[]>([])
@@ -25,13 +28,12 @@ export function ManualWorkspace({ id }: { id?: string }) {
   const [notice, setNotice] = useState('')
   const [selected, setSelected] = useState<string[]>([])
   const [editing, setEditing] = useState<Proof>()
+  const [fileId, setFileId] = useState('')
   const [copied, setCopied] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const item = rows.find(row => row.id === id)
   const data = item && snapshotOf(item)
-  const promise = item?.records.find(p => p.type === 'promise')
-  const credits = item?.records.filter(p => p.type === 'refund') ?? []
-  const total = data && reviewCase(data).totals
+  const result = data && reviewCase(data)
   const stale = error.startsWith('Another tab')
 
   function home() { window.location.hash = 'cases' }
@@ -65,7 +67,7 @@ export function ManualWorkspace({ id }: { id?: string }) {
     setEditing(undefined)
     setCopied(false)
     setNotice('')
-    caseStore({ action: 'list' }).then(all => {
+    caseStore(id ? { action: 'read', id } : { action: 'list' }).then(all => {
       if (!ignore) { setRows(all); setReady(true) }
     }).catch(e => { if (!ignore) setError(explain(e)) })
     window.scrollTo(0, 0)
@@ -86,9 +88,9 @@ export function ManualWorkspace({ id }: { id?: string }) {
     catch (reason) { setError(explain(reason)) }
     finally { setBusy(false) }
   }
-  function save(next: ManualCase) {
+  function save(next: ManualCase, upload?: Upload) {
     void run(async () => {
-      const all = await caseStore({ action: 'save', item: next })
+      const all = await caseStore({ action: 'save', item: next, upload })
       setRows(all)
       setCopied(false)
       close()
@@ -118,7 +120,6 @@ export function ManualWorkspace({ id }: { id?: string }) {
   const alert = error && <div className="alert" role="alert">{error}
     {(stale || !ready) && <button className="text-button" onClick={() => window.location.reload()}>Reload cases</button>}
   </div>
-  const addCredit = <button className="primary" onClick={() => open('Add credit')}><Plus/>Add credit</button>
   return <>
     <div className="manual" aria-busy={busy} inert={busy}>
       <Navigation manual home={home} guide={() => open('Quick guide')} demos={() => open('Demo cases')}/>
@@ -149,22 +150,13 @@ export function ManualWorkspace({ id }: { id?: string }) {
             </div>
             <Overview data={data} inspect={inspect}/>
             <div className="columns">
-              <Thread data={data} inspect={inspect}/>
+              <Thread data={data} inspect={inspect} attachments={item.files}/>
               <div className="sidebar">
                 {item.closed ? <section className="card action"><h2><CircleCheck/>Case closed</h2>
                   <p>Reopen the case to change its records. Closing a case does not confirm a payment.</p></section> :
-                  <section className="card action">
-                    <h2><Wallet/>Refund records</h2>
-                    <div className="milestone"><FileText/>Seller promise
-                      {promise ? <button className="text-button" onClick={() => inspect([promise.id])}>{money(promise.paise)}<ChevronRight/></button> :
-                        <button className="primary" onClick={() => open('Add promise')}><Plus/>Add promise</button>}
-                    </div>
-                    <div className="milestone"><Wallet/>Posted credits ({credits.length}){addCredit}</div>
-                    <small className="hint"><CircleHelp/>{!promise ? 'Use the seller’s written promise. A purchase price alone cannot establish a refund.' :
-                      !credits.length ? 'No posting confirmed. The difference stays unknown until there is evidence of payment.' :
-                      total?.difference === 0 ? 'The amounts match. You can close this case when ready.' :
-                      'Open a timeline entry to correct or remove it. Check each posting against the same account.'}</small>
-                  </section>}
+                  <Checklist item={item} result={result!} inspect={inspect}
+                    addPromise={() => open('Add promise')} addCredit={() => open('Add credit')}
+                    decide={() => open('Choose promise')}/>}
                 <Draft data={data} inspect={inspect} order={item.order} output={output} copied={copied}/>
               </div>
             </div>
@@ -173,16 +165,20 @@ export function ManualWorkspace({ id }: { id?: string }) {
       </main>
     </div>
     <div role="status" className={'notice' + (notice ? ' show' : '')}>{notice && <><CircleCheck/>{notice}</>}</div>
-    {modal && <Panel title={modal} close={close}>
+    {modal && <Panel key={modal} title={modal} close={close}>
       <div className="manual-dialog" inert={busy} aria-busy={busy}>
         {alert}
         {(modal === 'New case' || modal === 'Edit case') && <OrderForm item={item} {...formActions}/>}
         {item && (modal === 'Add credit' || modal === 'Add promise' || modal === 'Edit record') &&
           <ProofForm {...formActions} item={item} before={editing} type={editing?.type ?? (modal === 'Add credit' ? 'refund' : 'promise')}/>}
+        {item && modal === 'Choose promise' && <PromiseDecision {...formActions} item={item}/>}
+        {item && modal === 'Source file' && <FilePanel item={item} sourceId={fileId} save={save}
+          back={() => open('Source details')}/>}
         {item && modal === 'Source details' && <Records item={item} selected={selected} save={save}
+          file={id => { setFileId(id); open('Source file') }}
           edit={proof => { setEditing(proof); open('Edit record') }}/>}
         {item && modal === 'Delete case' && <>
-          <p>Permanently delete <b>{item.title}</b>, order #{item.order}, and all its records from this browser? This cannot be undone. Clipboard contents and downloaded files are separate.</p>
+          <p>Permanently delete <b>{item.title}</b>, order #{item.order}, and all its records and files from this browser? This cannot be undone. Clipboard contents and downloaded files are separate.</p>
           <div className="actions"><button className="outline" onClick={close}>Cancel</button>
             <button className="danger" onClick={remove}>Delete permanently</button></div>
         </>}
@@ -196,7 +192,7 @@ export function ManualWorkspace({ id }: { id?: string }) {
           <h3>1. Create one case per order</h3>
           <p>Enter the purchase details and choose where the refund should arrive. Use fictional examples and omit sensitive data. The prototype saves each confirmed change locally.</p>
           <h3>2. Check each record</h3>
-          <p>Enter the promised amount separately from the purchase price. Add posted credits with distinct transaction references. Leave initiations out. Open a record in the evidence thread to edit or remove it.</p>
+          <p>Enter the promised amount separately from the purchase price. Add posted credits with distinct transaction references. Leave initiations out. Keep alternate promises and choose which applies. If references repeat, compare the sources before linking one posting. Open an event to attach a fictional image or PDF. Files stay local and never set an amount automatically.</p>
           <h3>3. Review the follow-up</h3>
           <p>Amounts reflect what you entered. Check linked sources before copying or downloading. Nothing is sent automatically.</p>
           <h3>4. Manage local data</h3>

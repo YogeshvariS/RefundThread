@@ -1,12 +1,12 @@
 # RefundThread
 
-**30 December 2026 · Day 7 milestone · Build, Test and Review.** Every refund has a story. Trace yours.
+**31 December 2026 · Day 8 milestone · Build, Test and Review.** Every refund has a story. Trace yours.
 
 A solo GeeksforGeeks × OpenAI Build with Codex entry. The owner attended on 24 December and started on 25 December 2026. The challenge specifies one month. **20 January 2027 is our internal target**. The precise cutoff on or around 24 January is unconfirmed. See the [checklist](docs/competition-checklist.md), [roadmap](docs/roadmap.md) and [Day 5 decision brief](codex-evidence/01-understand.md#day-5-decision-brief). Keep ShopLedger completely separate.
 
 ## Source of truth
 
-The owner approved the focused scope and finalized the [name](docs/research/naming-research.md). The existing [GitHub repository](https://github.com/YogeshvariS/RefundThread) and local working folder are RefundThread. The old ProofBox location is obsolete. The authorized rename and push are complete. On 30 December public main and local main matched at [a482a17](https://github.com/YogeshvariS/RefundThread/commit/a482a17320fcbb8cfe421d8e4ceca573e008a552). Use Git status and history for subsequent work. Keep new branches local until explicitly authorized to push.
+The owner approved the focused scope and finalized the [name](docs/research/naming-research.md). The existing [GitHub repository](https://github.com/YogeshvariS/RefundThread) and local working folder are RefundThread. The old ProofBox location is obsolete. The authorized rename and push are complete. On 31 December public main and local main matched at [3a700d4](https://github.com/YogeshvariS/RefundThread/commit/3a700d4fcc0312e09c284f84115ff098e459f407) after the Day 7 push. Use Git status and history for subsequent work. Keep new branches local until explicitly authorized to push.
 
 ## What we want to prove
 
@@ -25,15 +25,15 @@ Read the [feature analysis and rule proposals](docs/research/signature-features.
 
 ## What actually runs
 
-From the repository root, `node review.js` prints INR 1000.00 for two preselected records. `node demo.js` simulates buyer decisions for A and B and missing payment proof for C. `node --test` exercises 30 tests on the research branch, including [four new scenario checks](tests/investigation-feasibility.test.js). No install is required for these commands.
+From the repository root, `node review.js` prints INR 1000.00 for two preselected records. `node demo.js` simulates buyer decisions for A and B and missing payment proof for C. `node --test` exercises 30 tests, including [four new scenario checks](tests/investigation-feasibility.test.js). No install is required for these commands.
 
 The [calculator](src/domain/reconcile.js) validates dates, integer paise and safe totals. [Case review](src/domain/review-case.js) handles decisions, duplicate warnings and citations. The one-order adapter assumes inputs were scoped correctly. It ignores extra order and destination metadata. Reference variations can hide duplicates. Block unreviewed imports. A separate [optional experiment](experiments/read-handout.cjs) exercised one digital PDF and English OCR in Node. [Measurements](docs/research/technical-feasibility.md) favour text extraction and manual correction.
 
-The [local prototype](README.md#try-the-browser-prototype) uses React, TypeScript, Vite, plain CSS and IndexedDB. It supports source checks, explicit credit decisions, confirmed corrections, local saving, reset and deletion, a disposable E07 preview and a cited text message. [Browser checks](e2e/trial.spec.ts) cover both builds. The [manual workspace](codex-evidence/03-manual-cases.md) supports multiple saved orders, source-backed entries, editable records, status filters and close/reopen. It restricts each order to one applicable INR promise and one destination category. Chrome tests use fictional entries. There is no document import, full claim editor, PDF generator, hosted CI run, release or independent buyer result.
+The [local prototype](README.md#try-the-browser-prototype) uses React, TypeScript, Vite, plain CSS and IndexedDB. It supports source checks, explicit credit decisions, confirmed corrections, local saving, reset and deletion, a disposable E07 preview and a cited text message. [Browser checks](e2e/trial.spec.ts) cover both builds. The [manual workspace](codex-evidence/03-manual-cases.md) supports multiple saved orders, source-backed entries, editable records, status filters and close/reopen. It restricts each order to one applicable INR promise and one destination category. Chrome tests use fictional entries. [Evidence review](codex-evidence/04-evidence-review.md) adds a checklist, competing promises, explicit linking of matching postings, checks across orders and local image or PDF attachments. The buyer selects the supporting page. There is no in-app text extraction, full claim editor, PDF report generator, hosted CI run, release or independent buyer result.
 
 ## Resume here
 
 1. Check local date, `git status -sb`, `git log -5 --oneline`, [evidence](EVIDENCE.md), [daily report](codex-evidence/daily-log.md), [stage index](codex-evidence/01-understand.md) and [scorecard](codex-evidence/scorecard.md). Record actual model visibility separately from [recommendations](codex-evidence/model-usage.md).
 2. The owner is handling [buyer validation](docs/research/problem-validation.md) separately. Revisit the [thresholds](docs/success-criteria.md) only with anonymous findings. Guided examples remain excluded.
-3. Next, check evidence quality, ambiguous references and conflicting promises across manual cases. Keep uploads gated behind size and type checks, safe previews and user review. Run `npm run check` and verify on a physical phone when available.
+3. Next, add bounded text suggestions from the selected page of a digital PDF. Preserve the page and excerpt, show the proposed value for correction and require buyer confirmation. Keep the manual path for scans, images and failed reads. Recheck against the [architecture](docs/architecture.md), run `npm run check` and verify on a physical phone when available.
 4. Keep [capability evidence](codex-evidence/capability-matrix.md) reproducible. Record checks, failures, fixes, limitations and the next decision. No external action follows from earlier one-off permissions.

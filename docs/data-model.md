@@ -23,6 +23,14 @@ The financial slice supports `purchase`, `promise`, `initiated` and `refund`. Re
 - Only an explicit buyer action links two compatible credits. Preserve both citations on the surviving event. Never silently reconcile contradictory values. After deleting the last citation remove the unsupported event. After partial deletion mark a surviving confirmed event pending and clear its transaction reference. The current model cannot prove which citation supplied the reference, so check it again against the surviving source.
 - Never persist a derived difference as an independent fact. Recalculate from the snapshot after any decision. Reject malformed snapshots, broken links and unsafe totals.
 
+## Manual workspace · Day 8
+
+One case holds a purchase (O1), seller promises (P) and posted credit records (C). Labels are stable within the order. When multiple promises exist, the buyer selects one source ID and records a reason. Alternatives remain visible but excluded. Adding or editing a promise clears the choice. Removing a promise requires checking any remaining single promise before confirming removal.
+
+A supporting credit record keeps its own label, location and transfer reference, plus a link to the primary record. They must agree on order, destination, normalized reference, date and integer paise. A statement and alert can therefore supply two citations for a single event. The [manual path](../web/CaseForms.tsx) requests reconfirmation of the surviving evidence before removing a linked record. If the primary is removed, the first survivor becomes primary. The demo engine can still leave a partial removal pending when it lacks per-source references.
+
+The [database](../web/case-store.ts) keeps optional file metadata by source ID. The original bytes are separate and a saved PDF page is one-based. A file is for inspection only. The stored location and manual text remain buyer assertions.
+
 ## Worked example
 
 A1 and A4 are distinct sources for transfer A15. After review there is one refund event with two citations. Its event ID is independent of both document IDs and the bank reference. A3 is the promise. The input references for the displayed subtraction lead back to A3 and A1/A4. See the [original synthetic records](research/buyer-cards.md).

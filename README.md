@@ -23,7 +23,14 @@ Open the loopback address printed by Vite, normally [the local workspace](http:/
 4. Select a figure or evidence row to inspect, edit or remove a record. Each confirmed change saves locally. The timeline and follow-up use the current entries. Manual citations identify the buyer's own notes. There is no transaction authentication.
 5. Use **My cases** to search by product, seller or order ID and filter by status. **Close case** makes the order read-only until reopened. **Matched** describes the arithmetic. The bin permanently deletes the saved case after confirmation.
 
-Use one INR order and one refund destination per case. The seller, order ID and destination lock once a refund record exists. A repeated transfer reference, including punctuation variants, needs review. The app blocks a second entry and keeps the earlier record intact.
+Use one INR order and one refund destination per case. An attached record or purchase file locks the seller, order ID and destination. Check the actual account yourself. A destination such as “Bank account” is only a category.
+
+### Review evidence
+
+- **Two sources for one payment**. Add a second ₹2,600 credit dated 18 December, reference “tx 84731”, source “Bank alert”, location “Alert 4”. Choose **Review as one credit** and compare both records. Use **Link and count once** only if they show one posting. The difference stays ₹600. If the amounts or dates disagree, check the original records. The same reference and destination on another order also block a new credit.
+- **Competing seller promises**. Choose **Add another** and enter a ₹3,000 correction dated 14 December. The comparison and message pause. Use **Compare promises**, pick the applicable record and explain why. Choosing the correction changes the difference to ₹400. Review the decision again when the terms change. Both messages stay visible.
+- **Optional files**. Open an event, choose **Attach file**, and select a fictional PNG, JPEG or PDF. Check the preview and page before attaching. Use **View file** to inspect, replace or delete it. The [fictional exercise](output/pdf/shopping-exercise.pdf) is a two-page sample for the preview. It describes separate examples.
+- **Privacy and limits**. Use one file per source, at most 5 MiB, up to 12 pages per PDF, up to 12 megapixels and 8,000 pixels per side for images. Use unencrypted PDFs. The original bytes, including embedded metadata, stay in this browser profile. Anyone with access to the profile may see them. No text extraction runs. The file never changes the amount or enters the follow-up. Removing a source or a case deletes its saved attachment too.
 
 ### Explore the fictional demos
 
@@ -36,7 +43,7 @@ The text download and clipboard are user-controlled copies. They survive deletin
 
 ### Verify locally
 
-Run `npm run check` with Google Chrome installed. It runs Node tests, type-checks, builds, then runs [manual case checks](e2e/manual.spec.ts) and [demo checks](e2e/trial.spec.ts) against development and production on loopback ports 5186 and 4186. The tests use new browser contexts. The [browser trial](codex-evidence/02-browser-trial.md) and [manual case record](codex-evidence/03-manual-cases.md) describe coverage and open risks.
+Run `npm run check` with Google Chrome installed. It runs Node tests, type-checks, builds, then runs [manual case checks](e2e/manual.spec.ts) and [demo checks](e2e/trial.spec.ts) against development and production on loopback ports 5186 and 4186. The tests use new browser contexts. The [browser trial](codex-evidence/02-browser-trial.md), [manual case record](codex-evidence/03-manual-cases.md) and [evidence review](codex-evidence/04-evidence-review.md) describe coverage and open risks.
 
 ## Run the local examples
 
@@ -64,7 +71,7 @@ The [browser workspace](web/main.tsx) and CLI share the same [case review engine
 
 The [scenario tests](tests/investigation-feasibility.test.js) also demonstrate how a separate ₹600 posting changes a ₹1,000 difference to ₹400 in a copied case. The [optional PDF experiment](docs/research/technical-feasibility.md) uses separate research tools. Neither a browser nor an OCR package is needed to run the commands above.
 
-The [requirements](docs/PRD.md), [buyer journey and sketches](docs/user-flows.md), [case model](docs/data-model.md) and [architecture](docs/architecture.md) describe the browser plan. The workspace saves manually entered cases separately from bundled demos and downloads a cited text message. File imports, in-app OCR, PDF reports and buyer validation remain open. Keep real documents out of this project.
+The [requirements](docs/PRD.md), [buyer journey and sketches](docs/user-flows.md), [case model](docs/data-model.md) and [architecture](docs/architecture.md) describe the browser plan. The workspace saves manually entered cases separately from bundled demos and downloads a cited text message. Manual orders support competing promises, linked payment evidence and local file previews. Text suggestions, in-app OCR, PDF reports and buyer validation remain open. Keep real documents out of this project.
 
 [Project context](PROJECT_CONTEXT.md) · [Research and experiments](codex-evidence/01-understand.md) · [Evidence log](EVIDENCE.md) · [Roadmap](docs/roadmap.md)
 

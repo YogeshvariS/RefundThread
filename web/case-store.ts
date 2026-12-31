@@ -1,55 +1,154 @@
-import { CaseError, snapshotOf, type ManualCase } from './manual'
-import { openDatabase } from './storage'
+import { CaseError, snapshotOf, transferKey, type ManualCase } from './manual'
 
+export type Upload = { sourceId: string; blob: Blob }
 type Request =
   | { action: 'list' }
-  | { action: 'check' | 'save' | 'delete'; item: ManualCase }
+  | { action: 'read'; id: string }
+  | { action: 'check'; item: ManualCase }
+  | { action: 'delete'; item: ManualCase }
+  | { action: 'save'; item: ManualCase; upload?: Upload }
 
-// The manual workspace has its own database. Never enumerate demo examples as buyer cases.
-// Read and validate the expected revision in the transaction that will replace it.
+function indexed(item: ManualCase) {
+  const transfers = item.records.filter(p => p.type === 'refund' && !p.sameAs)
+    .map(p => p.destination + '/' + transferKey(p.reference))
+  return { ...item, transfers, sellerOrder: [item.seller.toLowerCase(), item.order.toLowerCase()] }
+}
+type Stored = ReturnType<typeof indexed>
+
+function openCases(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('refundthread-cases', 2)
+    let blocked = false
+    request.onupgradeneeded = ({oldVersion}) => {
+      const db = request.result
+      const orders = oldVersion === 0 ? db.createObjectStore('cases') : request.transaction!.objectStore('cases')
+      db.createObjectStore('files')
+      orders.createIndex('order', 'sellerOrder')
+      orders.createIndex('payments', 'transfers', {multiEntry: true})
+      if (oldVersion === 1) {
+        const cursor = orders.openCursor()
+        cursor.onsuccess = () => {
+          if (!cursor.result) return
+          cursor.result.update(indexed(cursor.result.value))
+          cursor.result.continue()
+        }
+      }
+    }
+    request.onerror = () => reject(request.error)
+    request.onblocked = () => {
+      blocked = true
+      reject(new CaseError('Close other RefundThread tabs and reload to finish updating storage.'))
+    }
+    request.onsuccess = () => {
+      if (blocked) return request.result.close()
+      request.result.onversionchange = () => request.result.close()
+      resolve(request.result)
+    }
+  })
+}
+
+function current(row: Stored | undefined, item: ManualCase) {
+  if ((row?.revision ?? '') !== item.revision) {
+    throw new CaseError('Another tab changed this case. Reload cases before continuing.')
+  }
+}
+
+export async function readFile(item: ManualCase, id: string): Promise<Blob> {
+  const db = await openCases()
+  try {
+    return await new Promise<Blob>((resolve, reject) => {
+      const tx = db.transaction(['cases', 'files'])
+      const order = tx.objectStore('cases').get(item.id)
+      const file = tx.objectStore('files').get([item.id, id])
+      tx.onabort = () => reject(tx.error)
+      tx.oncomplete = () => {
+        try {
+          current(order.result, item)
+          if (!(file.result instanceof Blob)) throw new CaseError('This file is missing. Attach it again.')
+          resolve(file.result)
+        } catch (error) { reject(error) }
+      }
+    })
+  } finally { db.close() }
+}
+
+// Directory reads list only the case documents. Individual reads, edits and revision
+// checks use primary keys. Binary source files never enter a directory result.
 export async function caseStore(command: Request): Promise<ManualCase[]> {
-  const db = await openDatabase('refundthread-cases')
+  const db = await openCases()
   try {
     return await new Promise((resolve, reject) => {
       const write = command.action === 'save' || command.action === 'delete'
-      const tx = db.transaction('cases', write ? 'readwrite' : 'readonly')
+      const tx = db.transaction(write ? ['cases','files'] : ['cases'], write ? 'readwrite' : 'readonly')
       const table = tx.objectStore('cases')
-      const request = table.getAll()
-      let rows: ManualCase[]
-      let error: unknown
-      tx.onabort = () => reject(error ?? tx.error)
-      tx.oncomplete = () => resolve(rows.sort((a, b) => b.updated - a.updated))
+      let rows: ManualCase[] = []
+      let failure: unknown
+      tx.onabort = () => reject(failure ?? tx.error)
+      tx.oncomplete = () => resolve(rows)
+      function abort(reason: unknown) {
+        if (failure) return
+        failure = reason
+        tx.abort()
+      }
+      if (command.action === 'list') {
+        const request = table.getAll()
+        request.onsuccess = () => {
+          try {
+            rows = request.result
+            rows.forEach(snapshotOf)
+            rows.sort((a, b) => b.updated - a.updated)
+          } catch (error) { abort(error) }
+        }
+        return
+      }
+      const request = table.get(command.action === 'read' ? command.id : command.item.id)
       request.onsuccess = () => {
         try {
-          rows = request.result
-          for (const row of rows) {
-            if (!row.revision || !row.id) throw new CaseError('Missing saved case identity.')
-            snapshotOf(row)
+          const old: Stored | undefined = request.result
+          if (old) {
+            if (!old.id || !old.revision) throw new CaseError('Missing saved case identity.')
+            snapshotOf(old)
+            rows = [old]
           }
-          if (command.action === 'list') return
-          const { item } = command
-          const old = rows.find(c => c.id === item.id)
-          if ((old?.revision ?? '') !== item.revision) {
-            throw new CaseError('Another tab changed this case. Reload cases before continuing.')
-          }
+          if (command.action === 'read') return
+          const item = command.item
+          current(old, item)
           if (command.action === 'check') return
-          rows = rows.filter(c => c.id !== item.id)
+          const files = tx.objectStore('files')
+          for (const id of Object.keys(old?.files ?? {})) {
+            if (command.action === 'delete' || !item.files?.[id]) files.delete([item.id, id])
+          }
           if (command.action === 'delete') {
             table.delete(item.id)
+            rows = []
             return
           }
           snapshotOf(item)
-          if (rows.some(c => c.seller.toLowerCase() === item.seller.toLowerCase() &&
-              c.order.toLowerCase() === item.order.toLowerCase())) {
-            throw new CaseError('You already have this seller and order ID. Open the existing case instead.')
+          const saved = indexed({ ...item, updated: Date.now(), revision: crypto.randomUUID() })
+          const check = (index: string, key: IDBValidKey, conflict: string) => {
+            const matches = table.index(index).getAllKeys(key)
+            matches.onsuccess = () => {
+              if (matches.result.some(id => id !== item.id)) abort(new CaseError(conflict))
+            }
           }
-          const saved = { ...item, updated: Date.now(), revision: crypto.randomUUID() }
+          check('order', saved.sellerOrder, 'You already have this seller and order ID. Open the existing case instead.')
+          const prior = new Set(old?.transfers)
+          for (const key of saved.transfers) {
+            if (!prior.has(key)) check('payments', key,
+              'This transfer reference already appears on another order with the same destination. Check both orders before adding it.')
+          }
+          if (command.upload) {
+            const { sourceId, blob } = command.upload
+            const info = item.files?.[sourceId]
+            if (!info || blob.size !== info.bytes || blob.type !== info.type ||
+                (sourceId !== 'O1' && !item.records.some(p => p.id === sourceId))) {
+              throw new CaseError('Check the file and source before attaching.')
+            }
+            files.put(blob, [item.id, sourceId])
+          }
           table.put(saved, saved.id)
-          rows.push(saved)
-        } catch (reason) {
-          error = reason
-          tx.abort()
-        }
+          rows = [saved]
+        } catch (reason) { abort(reason) }
       }
     })
   } finally { db.close() }

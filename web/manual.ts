@@ -23,6 +23,13 @@ export type Proof = {
   location: string
   note: string
   reference: string
+  sameAs?: string
+}
+export type FileInfo = {
+  type: 'application/pdf' | 'image/png' | 'image/jpeg'
+  bytes: number
+  page: number
+  pages: number
 }
 export type ManualCase = Order & {
   id: string
@@ -32,6 +39,8 @@ export type ManualCase = Order & {
   closed: boolean
   next: number
   records: Proof[]
+  choice?: { selected: string; reason: string }
+  files?: Record<string, FileInfo>
 }
 
 export class CaseError extends Error {}
@@ -76,14 +85,36 @@ export function newCase(order: Order): ManualCase {
 }
 
 // Keep references as written. Formatting variants must be resolved before another credit can enter.
-function transferKey(ref: string) {
+export function transferKey(ref: string) {
   if (!/^[a-zA-Z0-9 ._/-]{1,64}$/.test(ref)) throw new CaseError('Enter a transaction reference from the posted credit.')
   const key = ref.toUpperCase().replace(/[^A-Z0-9]/g, '')
   if (!key) throw new CaseError('The reference needs a letter or number.')
   return key
 }
 
+// Manual revisions are replaced, never mutated. Keep derived values out of IndexedDB.
+const snapshots = new WeakMap<ManualCase, Snapshot>()
+
+export function duplicateOf(item: ManualCase, proof: Proof) {
+  if (proof.type !== 'refund') return
+  const key = transferKey(proof.reference)
+  return item.records.find(p => p.type === 'refund' && p.id !== proof.id && !p.sameAs &&
+    transferKey(p.reference) === key)
+}
+
+function locator(proof: Proof) {
+  return JSON.stringify([proof.label, proof.location].map(s => s.trim().toLowerCase().replace(/\s+/g, ' ')))
+}
+
+export function canLink(a: Proof, b: Proof) {
+  return a.type === 'refund' && b.type === 'refund' &&
+    a.date === b.date && a.paise === b.paise && a.destination === b.destination &&
+    a.order === b.order && transferKey(a.reference) === transferKey(b.reference) && locator(a) !== locator(b)
+}
+
 export function snapshotOf(item: ManualCase): Snapshot {
+  const cached = snapshots.get(item)
+  if (cached) return cached
   validateOrder(item)
   if (item.version !== 1 || !Number.isSafeInteger(item.next) || item.next < 1 ||
       typeof item.closed !== 'boolean' || !Array.isArray(item.records)) throw new CaseError('Cannot read this case version.')
@@ -96,7 +127,17 @@ export function snapshotOf(item: ManualCase): Snapshot {
     status: 'confirmed', citations: [{sourceId: 'O1', location: 'Order details'}],
   }]
   const refs = new Map<string, string>()
-  let promise = false
+  const locators = new Map<string, string>()
+  const ambiguous = new Set<string>()
+  const primary = new Map<string, { source: Proof; event: Entry }>()
+  const promises = item.records.filter(r => r.type === 'promise')
+  if (item.choice) {
+    if (promises.length < 2 || !promises.some(p => p.id === item.choice?.selected)) {
+      throw new CaseError('Choose an applicable promise from the current records.')
+    }
+    field(item.choice.reason, 250, 'the decision reason')
+  }
+
   for (const proof of item.records) {
     if (proof.currency !== 'INR') throw new CaseError('Only INR records can be compared.')
     if (proof.order !== item.order) throw new CaseError('The order ID must match this case exactly.')
@@ -109,42 +150,89 @@ export function snapshotOf(item: ManualCase): Snapshot {
     field(proof.label, 70, 'the source label')
     field(proof.location, 100, 'the source location')
     field(proof.note, 500, 'the note', false)
-    if (proof.type === 'promise') {
-      if (promise) throw new CaseError('Review the existing refund promise before replacing it.')
-      promise = true
-    } else {
+    const citation = { sourceId: proof.id, location: proof.location }
+    sources.push({ id: proof.id, date: proof.date, label: proof.label, original: proof.paise, text: proof.note })
+    if (proof.type === 'refund') {
+      // Day 7 allowed two references to cite the same row. Keep old orders editable,
+      // but withhold their comparison until the buyer corrects the source locations.
+      const keyForRow = locator(proof)
+      const other = locators.get(keyForRow)
+      if (other) {
+        ambiguous.add(other)
+        ambiguous.add(proof.sameAs ?? proof.id)
+      }
+      locators.set(keyForRow, proof.sameAs ?? proof.id)
       const key = transferKey(proof.reference)
+      if (proof.sameAs) {
+        const kept = primary.get(proof.sameAs)
+        if (!kept || !canLink(kept.source, proof)) {
+          throw new CaseError('Linked records must agree on date, amount and transfer. Remove the incorrect record before changing the payment.')
+        }
+        kept.event.citations.push(citation)
+        continue
+      }
       if (refs.has(key)) throw new CaseError('Possible duplicate of ' + refs.get(key) + '. Check the original transfer. This credit was not added.')
       refs.set(key, proof.id)
     }
-    sources.push({ id: proof.id, date: proof.date, label: proof.label, original: proof.paise, text: proof.note })
-    events.push({
+    const excluded = proof.type === 'promise' && item.choice && proof.id !== item.choice.selected
+    const event: Entry = {
       id: 'event-' + proof.id, type: proof.type, date: proof.date, paise: proof.paise,
-      currency: 'INR', status: 'confirmed', citations: [{sourceId: proof.id, location: proof.location}],
+      currency: 'INR', status: excluded ? 'excluded' : 'confirmed', citations: [citation],
       ...(proof.type === 'refund' ? { reference: proof.reference } : {}),
-    })
+    }
+    events.push(event)
+    if (proof.type === 'refund') primary.set(proof.id, {source: proof, event})
   }
+
+  for (const id of ambiguous) primary.get(id)!.event.status = 'pending'
   const snapshot = { sources, events }
   const result = reviewCase(snapshot)
   if (result.issues.some(issue => issue.code === 'credit-before-promise')) {
     throw new CaseError('A credit predates the refund promise. Check both dates before comparing them.')
   }
-  if (result.issues.length) throw new CaseError('Check the records before combining these amounts.')
-  // Without a promise the shared calculator withholds totals. Still guard the aggregate on admission.
-  if (!promise) {
+  if (result.issues.some(issue => issue.code !== 'conflicting-promises' && issue.code !== 'pending')) throw new CaseError('Check the records before combining these amounts.')
+  if (!result.totals) {
     let sum = 0
-    for (const e of item.records) {
-      sum += e.paise
+    for (const {event} of primary.values()) {
+      sum += event.paise
       if (!Number.isSafeInteger(sum)) throw new CaseError('These credits exceed the safe total.')
     }
   }
+  snapshots.set(item, snapshot)
   return snapshot
 }
 
 export function reviseProof(item: ManualCase, proof: Proof): ManualCase {
+  if (proof.type === 'refund') {
+    const shared = item.records.find(r => r.id !== proof.id && r.type === 'refund' && locator(r) === locator(proof))
+    if (shared) throw new CaseError('This source location already supports ' + shared.id + '. Check the exact row or message.')
+  }
   const editing = item.records.some(r => r.id === proof.id)
   const records = editing ? item.records.map(r => r.id === proof.id ? proof : r) : [...item.records, proof]
   const next = { ...item, records, next: editing ? item.next : item.next + 1 }
+  if (proof.type === 'promise') delete next.choice
+  snapshotOf(next)
+  return next
+}
+
+export function related(item: ManualCase, proof: Proof) {
+  return item.records.filter(r => r.id !== proof.id && (r.sameAs ?? r.id) === (proof.sameAs ?? proof.id))
+}
+
+export function withoutProof(item: ManualCase, proof: Proof): ManualCase {
+  const survivors = related(item, proof)
+  const next = { ...item, records: item.records.filter(p => p.id !== proof.id).map(p =>
+    p.sameAs === proof.id ? { ...p, sameAs: p.id === survivors[0].id ? undefined : survivors[0].id } : p) }
+  if (proof.type === 'promise') delete next.choice
+  if (item.files?.[proof.id]) {
+    next.files = { ...item.files }
+    delete next.files[proof.id]
+  }
+  return next
+}
+
+export function choosePromise(item: ManualCase, selected: string, reason: string) {
+  const next = { ...item, choice: { selected, reason: reason.trim() } }
   snapshotOf(next)
   return next
 }
@@ -152,6 +240,7 @@ export function reviseProof(item: ManualCase, proof: Proof): ManualCase {
 export function describeCase(item: ManualCase) {
   const result = reviewCase(snapshotOf(item))
   if (item.closed) return 'Closed'
+  if (result.issues.length) return 'Decision needed'
   if (!result.totals) return 'Needs evidence'
   if (result.totals.difference === 0) return 'Matched'
   return 'To review'

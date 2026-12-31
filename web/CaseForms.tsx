@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowRight, Check, FileText, LockKeyhole, Pencil, Trash2 } from 'lucide-react'
+import { ArrowRight, Check, FileText, LockKeyhole, Paperclip, Pencil, Trash2 } from 'lucide-react'
 import { decimal, money, parseAmount } from './model'
 import {
-  destinations, newCase, reviseProof, snapshotOf, today, type ManualCase, type Destination, type Proof,
+  canLink, duplicateOf, related, withoutProof, destinations, newCase, reviseProof, snapshotOf, today, type ManualCase, type Destination, type Proof,
 } from './manual'
 
 export type FormActions = {
@@ -30,7 +30,7 @@ function Amount({ label, value }: { label: string; value?: number }) {
 }
 
 export function OrderForm({ item, save, fail, cancel }: FormActions & { item?: ManualCase }) {
-  const locked = Boolean(item?.records.length)
+  const locked = Boolean(item?.records.length || item?.files?.O1)
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
@@ -57,7 +57,7 @@ export function OrderForm({ item, save, fail, cancel }: FormActions & { item?: M
       <Amount label="Purchase price" value={item?.paid}/>
     </div>
     <DestinationField value={item?.destination} locked={locked}/>
-    {locked && <small>Seller, order ID and destination are locked while refund records are attached.</small>}
+    {locked && <small>Seller, order ID and destination are locked while records or files are attached.</small>}
     <label>Notes <span>(optional)</span><textarea name="description" rows={2} maxLength={500} defaultValue={item?.description}
       placeholder="Reason for return or details to remember"/></label>
     <small className="safe"><LockKeyhole/>Saved in this browser profile. Use fictional details for the prototype. Leave out personal and account numbers.</small>
@@ -70,12 +70,14 @@ export function OrderForm({ item, save, fail, cancel }: FormActions & { item?: M
 type ProofProps = FormActions & { item: ManualCase; type: Proof['type']; before?: Proof }
 export function ProofForm({ item, type, before, save, fail, cancel }: ProofProps) {
   const [review, setReview] = useState<Proof>()
+  const [duplicate, setDuplicate] = useState<{ original: Proof; candidate: Proof }>()
   const credit = type === 'refund'
   const word = credit ? 'credit' : 'promise'
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
+    setDuplicate(undefined)
     try {
       const proof: Proof = {
         id: before?.id ?? (credit ? 'C' : 'P') + item.next,
@@ -85,13 +87,21 @@ export function ProofForm({ item, type, before, save, fail, cancel }: ProofProps
         label: text(fields, 'label'), location: text(fields, 'location'),
         note: text(fields, 'note'), reference: text(fields, 'reference'),
       }
-      reviseProof(item, proof)
+      if (before?.sameAs) proof.sameAs = before.sameAs
+      try { reviseProof(item, proof) }
+      catch (error) {
+        const original = !before && credit && duplicateOf(item, proof)
+        if (original && error instanceof Error && error.message.startsWith('Possible duplicate')) {
+          setDuplicate({original, candidate: proof})
+        }
+        throw error
+      }
       fail(null)
       setReview(proof)
     } catch (error) { fail(error) }
   }
   return <>
-    <form autoComplete="off" className="case-form" onSubmit={submit} hidden={Boolean(review)}>
+    <form autoComplete="off" className="case-form" onSubmit={submit} hidden={Boolean(review)} onInput={() => { setDuplicate(undefined); fail(null) }}>
       <p>{credit ? 'Enter only money posted to the selected destination. An initiation or a voucher does not count.' :
         'Use the amount the seller agreed to refund. The purchase price can be different.'}</p>
       <div className="fields">
@@ -111,17 +121,36 @@ export function ProofForm({ item, type, before, save, fail, cancel }: ProofProps
       </div>
       <label>Evidence note <span>(optional)</span><textarea rows={2} maxLength={500} name="note"
         defaultValue={before?.note} placeholder="Short excerpt without personal details"/></label>
+      {duplicate && <div className="duplicate">
+        <b>Compare with the saved posting</b>
+        <ProofDetails proof={duplicate.original}/>
+        {canLink(duplicate.original, duplicate.candidate) ?
+          <button type="button" className="outline" onClick={() => {
+            const linked = { ...duplicate.candidate, sameAs: duplicate.original.id }
+            try {
+              reviseProof(item, linked)
+              fail(null)
+              setDuplicate(undefined)
+              setReview(linked)
+            } catch (error) { fail(error) }
+          }}>Review as one credit</button> :
+          <p>The amounts and dates must match, and the source locations must differ. Correct the details before linking.</p>}
+      </div>}
       <div className="actions"><button type="button" className="outline" onClick={cancel}>Cancel</button>
         <button className="primary">Review {word}<ArrowRight/></button>
       </div>
     </form>
     {review && <div className="review-proof">
       <p>Compare this entry with the original record. Confirm only if the order, destination and amount match.</p>
+      {review.sameAs && <><p><b>Count one posting with two sources?</b> Check the two references and both source locations.</p>
+        <ProofDetails proof={item.records.find(p => p.id === review.sameAs)!}/></>}
       <ProofDetails proof={review}/>
+      {type === 'promise' && item.records.some(p => p.type === 'promise' && p.id !== before?.id) &&
+        <p>All promises will stay visible. Choose the applicable one before using the balance.</p>}
       <div className="actions">
         <button className="outline" onClick={() => { fail(null); setReview(undefined) }}>Back to edit</button>
         <button className="primary" onClick={() => save(reviseProof(item, review))}>
-          <Check/>{before ? 'Confirm changes' : 'Confirm ' + word}
+          <Check/>{before ? 'Confirm changes' : review.sameAs ? 'Link and count once' : 'Confirm ' + word}
         </button>
       </div>
     </div>}
@@ -143,10 +172,18 @@ export function ProofDetails({ proof }: { proof: Proof }) {
   </article>
 }
 
-export function Records({ item, selected, edit, save }: {
+export function Records({ item, selected, edit, save, file }: {
+  file: (id: string) => void
   item: ManualCase; selected: string[]; edit: (proof: Proof) => void; save: FormActions['save']
 }) {
   const [removing, setRemoving] = useState('')
+  function fileButton(id: string) {
+    const info = item.files?.[id]
+    if (item.closed && !info) return null
+    return <button className="text-button file-button" onClick={() => file(id)}>
+      <Paperclip/>{info ? 'View file' : 'Attach file'} · {id}{info?.type === 'application/pdf' && ' · Page ' + info.page}
+    </button>
+  }
   return <>
     {selected.map(id => {
       const proof = item.records.find(p => p.id === id)
@@ -155,14 +192,23 @@ export function Records({ item, selected, edit, save }: {
         <small>{item.seller} · {item.order} · {item.purchased}</small>
         <p>Paid {money(item.paid)}. Expected destination · {item.destination}</p>
         {item.description && <blockquote>{item.description}</blockquote>}
+        {fileButton('O1')}
       </article>
       return <div key={id}>
         <ProofDetails proof={proof}/>
+        {fileButton(id)}
+        {proof.type === 'promise' && item.choice && <small>
+          {item.choice.selected === id ? 'Selected' : 'Alternative'} · {item.choice.reason}
+        </small>}
         {!item.closed && (removing === id ? <>
-          <p>Removing {id} will also update the comparison and message.</p>
+          <p>Removing {id} will also update the comparison and message.{item.files?.[id] && ' Its local file will be deleted too.'}</p>
+          {related(item, proof).length > 0 && <><p>Check the remaining source before confirming that this credit should still count once.</p>
+            {related(item, proof).map(other => <ProofDetails key={other.id} proof={other}/>)}</>}
+          {proof.type === 'promise' && item.records.filter(p => p.type === 'promise').length === 2 &&
+            <p>Only the remaining promise will be used. Confirm that it applies before removing this one.</p>}
           <div className="actions">
             <button className="outline" onClick={() => setRemoving('')}>Keep record</button>
-            <button className="danger" onClick={() => save({ ...item, records: item.records.filter(p => p.id !== id) })}>Confirm removal</button>
+            <button className="danger" onClick={() => save(withoutProof(item, proof))}>{related(item, proof).length ? 'Remove and reconfirm' : 'Confirm removal'}</button>
           </div>
         </> : <div className="actions">
           <button className="text-button" onClick={() => edit(proof)}><Pencil/>Edit record</button>

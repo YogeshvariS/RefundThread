@@ -106,3 +106,12 @@ The owner asked for the next feature and optimization. Main matched the publishe
 - The first browser run exposed a redundant hidden source and a missed storage warning. After the comparison fix and a fresh run on unchanged app code, 30/30 Node tests and 42/42 browser checks passed with zero failures. Type-checking, the production build and both CLI examples also passed. See the [capability matrix](capability-matrix.md) and [model record](model-usage.md).
 - The [internal estimate](scorecard.md) moved from 40 to 42. Added one lifecycle point for a reproducible local file workflow through deletion and one craft point for tested conflict decisions and transactional recovery. No change for buyer evidence, capability breadth or model settings.
 - Next, suggest text from one selected PDF page and keep the exact supporting excerpt available for correction. The owner handles independent validation. Locate this milestone with `git log -1 --diff-filter=A --format="%h %cI %s" -- codex-evidence/04-evidence-review.md`.
+
+## 1 January 2027 · Day 9 milestone · Build, Review, Test, Automate and Document
+
+The owner requested PDF text extraction with source links and buyer confirmation. Continued the unfinished branch from [Day 8](04-evidence-review.md). The internal 20 January target remains 19 calendar days away. The exact organizer cutoff remains unconfirmed.
+
+- Completed [line review and confirmation](05-pdf-suggestions.md) using the bundled PDF.js worker, reused file bytes for multiple excerpts and indexed source lookups. Preserved manual entry and the separation between the PDF proposal and the buyer's values.
+- The first run exposed a destination filter applied too broadly and a test expecting unformatted rupees. Corrected both and added a dense-page check. After the fixes, all 30 Node tests and 58 Playwright checks passed with zero failures. Type-checking and the production build passed.
+- [Internal estimate](scorecard.md) moved from 42 to 43. One craft point reflects a working excerpt-to-confirmation flow with reviewable corrections. No increase for model settings, buyer evidence or deployment. See the [capability matrix](capability-matrix.md) and [model record](model-usage.md).
+- Next, check more layouts and mixed payment terms, including cash, credit and deductions. The owner is handling independent validation separately. Find the change with `git log -1 --diff-filter=A --format="%h %cI %s" -- codex-evidence/05-pdf-suggestions.md`.

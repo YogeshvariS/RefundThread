@@ -88,3 +88,9 @@
 - Confirmed GitHub main at [3a700d4](https://github.com/YogeshvariS/RefundThread/commit/3a700d4fcc0312e09c284f84115ff098e459f407). Built the next milestone on the local `feat/evidence-review` branch. The owner is managing buyer validation separately.
 - Added [promise decisions and a checklist](web/Checklist.tsx), [reviewed payment linking](web/CaseForms.tsx) and [local previews](web/FilePanel.tsx). Kept original file bytes out of the case list and the message. Upgraded older orders with indexes for duplicate checks.
 - [Evidence and screenshots](codex-evidence/04-evidence-review.md) cover a ₹600 difference, the change to ₹400 after a corrected promise, and a linked payment that counts once. [Browser tests](e2e/manual.spec.ts) check source edits and removal, PDF pages, image limits, storage rollback and access across 100 orders. The final run passed 30/30 Node tests, the type check, the build and 42/42 browser checks across two builds. No external buyer contact or deployment.
+
+## 1 January 2027 · Day 9 milestone · selected-page PDF review
+
+- Confirmed GitHub main at [615abe0](https://github.com/YogeshvariS/RefundThread/commit/615abe06269f10f0616747621eecd6b608704e5e). Continued the existing local PDF draft. The [walkthrough](README.md#read-a-digital-pdf) demonstrates line highlights and explicit buyer confirmation using fictional material.
+- [Day 9 report](codex-evidence/05-pdf-suggestions.md) covers correction, cancellation, stale saves, linked sources and fallback. [New tests](e2e/pdf.spec.ts) exercise document parsing and both builds. After the fixes, all 30 Node tests and 58 Playwright checks passed with zero failures. Type-checking and the production build passed.
+- The owner is handling buyer validation separately. No deployment, submission or buyer contact.

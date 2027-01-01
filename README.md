@@ -30,7 +30,17 @@ Use one INR order and one refund destination per case. An attached record or pur
 - **Two sources for one payment**. Add a second ₹2,600 credit dated 18 December, reference “tx 84731”, source “Bank alert”, location “Alert 4”. Choose **Review as one credit** and compare both records. Use **Link and count once** only if they show one posting. The difference stays ₹600. If the amounts or dates disagree, check the original records. The same reference and destination on another order also block a new credit.
 - **Competing seller promises**. Choose **Add another** and enter a ₹3,000 correction dated 14 December. The comparison and message pause. Use **Compare promises**, pick the applicable record and explain why. Choosing the correction changes the difference to ₹400. Review the decision again when the terms change. Both messages stay visible.
 - **Optional files**. Open an event, choose **Attach file**, and select a fictional PNG, JPEG or PDF. Check the preview and page before attaching. Use **View file** to inspect, replace or delete it. The [fictional exercise](output/pdf/shopping-exercise.pdf) is a two-page sample for the preview. It describes separate examples.
-- **Privacy and limits**. Use one file per source, at most 5 MiB, up to 12 pages per PDF, up to 12 megapixels and 8,000 pixels per side for images. Use unencrypted PDFs. The original bytes, including embedded metadata, stay in this browser profile. Anyone with access to the profile may see them. No text extraction runs. The file never changes the amount or enters the follow-up. Removing a source or a case deletes its saved attachment too.
+- **Privacy and limits**. Use one file per source, at most 5 MiB, up to 12 pages per PDF, up to 12 megapixels and 8,000 pixels per side for images. Use unencrypted PDFs. The original bytes, including embedded metadata, stay in this browser profile. Anyone with access to the profile may see them. Attaching a file alone never changes an amount. Reading text requires a separate choice. The follow-up contains no original PDF or extracted quotation. A shared PDF stays in the order until its final linked record is deleted.
+
+### Read a digital PDF
+
+1. Create a **new** fictional order with product Wireless earbuds, seller Example Store, order ID **A**, purchase ₹4,999 on 1 December 2026 and destination Bank account.
+2. Choose **Read a PDF** in the evidence checklist. Select the [two-page exercise](output/pdf/shopping-exercise.pdf). Use page 1 for order A. Page 2 describes a different order.
+3. Choose **Show line** to see the promise on the page, then **Check promise**. The text offers ₹4,999. Enter 10 December 2026 from the adjacent date column. Review the values, tick the source check and choose **Confirm promise**. Closing the dialog before confirmation discards the candidate.
+4. Open the saved promise, choose **View file**, then **Find another record in this PDF**. Check the first ₹3,999 posting, enter 15 December 2026, verify A15 and confirm. The difference is ₹1,000. The second A15 line is the same posting. Review and link it once to keep both citations.
+5. Select the citations to reopen the supporting page and excerpt. A confirmed correction updates the calculation. If it changes a suggested amount, date or transfer reference, the app pauses sharing. Check the document and use the matching value, or remove the incorrect record and enter the correct evidence separately.
+
+The reader looks for explicit English INR promises and posted credits with selectable text. Ambiguous dates and missing references need buyer input. Scans, unsupported layouts and unclear wording may require manual entry. Confirming saves the **whole PDF**, including other pages and metadata, plus the selected excerpt. Use only fictional documents.
 
 ### Explore the fictional demos
 
@@ -43,7 +53,7 @@ The text download and clipboard are user-controlled copies. They survive deletin
 
 ### Verify locally
 
-Run `npm run check` with Google Chrome installed. It runs Node tests, type-checks, builds, then runs [manual case checks](e2e/manual.spec.ts) and [demo checks](e2e/trial.spec.ts) against development and production on loopback ports 5186 and 4186. The tests use new browser contexts. The [browser trial](codex-evidence/02-browser-trial.md), [manual case record](codex-evidence/03-manual-cases.md) and [evidence review](codex-evidence/04-evidence-review.md) describe coverage and open risks.
+Run `npm run check` with Google Chrome installed. It runs Node tests, type-checks, builds, then runs [manual case checks](e2e/manual.spec.ts), [PDF checks](e2e/pdf.spec.ts) and [demo checks](e2e/trial.spec.ts) against development and production on loopback ports 5186 and 4186. The tests use new browser contexts. The [browser trial](codex-evidence/02-browser-trial.md), [manual case record](codex-evidence/03-manual-cases.md) and [evidence review](codex-evidence/04-evidence-review.md) describe coverage and open risks. See the [PDF suggestions report](codex-evidence/05-pdf-suggestions.md) for extraction limits and checks.
 
 ## Run the local examples
 
@@ -71,7 +81,7 @@ The [browser workspace](web/main.tsx) and CLI share the same [case review engine
 
 The [scenario tests](tests/investigation-feasibility.test.js) also demonstrate how a separate ₹600 posting changes a ₹1,000 difference to ₹400 in a copied case. The [optional PDF experiment](docs/research/technical-feasibility.md) uses separate research tools. Neither a browser nor an OCR package is needed to run the commands above.
 
-The [requirements](docs/PRD.md), [buyer journey and sketches](docs/user-flows.md), [case model](docs/data-model.md) and [architecture](docs/architecture.md) describe the browser plan. The workspace saves manually entered cases separately from bundled demos and downloads a cited text message. Manual orders support competing promises, linked payment evidence and local file previews. Text suggestions, in-app OCR, PDF reports and buyer validation remain open. Keep real documents out of this project.
+The [requirements](docs/PRD.md), [buyer journey and sketches](docs/user-flows.md), [case model](docs/data-model.md) and [architecture](docs/architecture.md) describe the browser plan. The workspace saves manually entered cases separately from bundled demos and downloads a cited text message. Manual orders support competing promises, linked payment evidence and local file previews. Digital PDF suggestions require buyer confirmation. In-app OCR, PDF reports and buyer validation remain open. Keep real documents out of this project.
 
 [Project context](PROJECT_CONTEXT.md) · [Research and experiments](codex-evidence/01-understand.md) · [Evidence log](EVIDENCE.md) · [Roadmap](docs/roadmap.md)
 

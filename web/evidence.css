@@ -36,7 +36,6 @@
 .files input::file-selector-button { color: var(--teal); font-weight: 600; background: #e8f6f4; border: none; border-radius: 6px; padding: 8px; margin-right: 10px; cursor: pointer }
 .page-controls { justify-content: center; margin-block: 8px; font-size: 13px }
 .files .file-preview { background: #edf2f5; border: 1px solid var(--line); max-height: 45dvh; overflow: auto; border-radius: 6px }
-.files [data-zoom="true"] canvas { width: 250% }
 .files .actions { position: sticky; bottom: -1px; background: white; padding-block: 8px }
 .files .page-controls .text-button { font-size: 12px }
 .files canvas { display: block; width: 100%; background: white }

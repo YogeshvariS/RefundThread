@@ -53,13 +53,24 @@ function current(row: Stored | undefined, item: ManualCase) {
   }
 }
 
+// Older attachments remain keyed by source. New PDF excerpts can share a
+// single original inside their order, even when they cite different pages.
+function storageId(item: ManualCase, id: string) {
+  const digest = item.files?.[id]?.sharedPdf
+  return digest ? 'pdf/' + digest : id
+}
+
+function storedFiles(item?: ManualCase) {
+  return new Set(item ? Object.keys(item.files ?? {}).map(id => storageId(item, id)) : [])
+}
+
 export async function readFile(item: ManualCase, id: string): Promise<Blob> {
   const db = await openCases()
   try {
     return await new Promise<Blob>((resolve, reject) => {
       const tx = db.transaction(['cases', 'files'])
       const order = tx.objectStore('cases').get(item.id)
-      const file = tx.objectStore('files').get([item.id, id])
+      const file = tx.objectStore('files').get([item.id, storageId(item, id)])
       tx.onabort = () => reject(tx.error)
       tx.oncomplete = () => {
         try {
@@ -115,8 +126,10 @@ export async function caseStore(command: Request): Promise<ManualCase[]> {
           current(old, item)
           if (command.action === 'check') return
           const files = tx.objectStore('files')
-          for (const id of Object.keys(old?.files ?? {})) {
-            if (command.action === 'delete' || !item.files?.[id]) files.delete([item.id, id])
+          const previousFiles = storedFiles(old)
+          const keep = storedFiles(command.action === 'delete' ? undefined : item)
+          for (const id of previousFiles) {
+            if (!keep.has(id)) files.delete([item.id, id])
           }
           if (command.action === 'delete') {
             table.delete(item.id)
@@ -124,6 +137,16 @@ export async function caseStore(command: Request): Promise<ManualCase[]> {
             return
           }
           snapshotOf(item)
+          const previousSources = new Map(old?.records.map(record => [record.id, record.pdf]))
+          for (const record of item.records) {
+            const original = previousSources.get(record.id)
+            if (!record.pdf && !original) continue
+            const changed = original && (JSON.stringify(original) !== JSON.stringify(record.pdf) ||
+              old?.files?.[record.id]?.sharedPdf !== item.files?.[record.id]?.sharedPdf)
+            if (changed || (original ? command.upload?.sourceId === record.id : command.upload?.sourceId !== record.id)) {
+              throw new CaseError('The linked PDF is required. Review the source again.')
+            }
+          }
           const saved = indexed({ ...item, updated: Date.now(), revision: crypto.randomUUID() })
           const check = (index: string, key: IDBValidKey, conflict: string) => {
             const matches = table.index(index).getAllKeys(key)
@@ -144,7 +167,11 @@ export async function caseStore(command: Request): Promise<ManualCase[]> {
                 (sourceId !== 'O1' && !item.records.some(p => p.id === sourceId))) {
               throw new CaseError('Check the file and source before attaching.')
             }
-            files.put(blob, [item.id, sourceId])
+            const key = storageId(item, sourceId)
+            if (info.sharedPdf && !item.records.some(p => p.id === sourceId && p.pdf?.documentId === info.sharedPdf)) {
+              throw new CaseError('Check the PDF source before saving.')
+            }
+            if (!info.sharedPdf || !previousFiles.has(key)) files.put(blob, [item.id, key])
           }
           table.put(saved, saved.id)
           rows = [saved]

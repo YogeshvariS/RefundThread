@@ -34,6 +34,14 @@ Each successful write replaces the revision token. Save, deletion, copy and down
 - [Preview code](../web/preview.ts) checks the header, declared type, extension and byte limit. For images it reads dimensions before decoding and checks the bitmap again. PDF.js loads on demand with a bundled worker, no annotation layer or interactive document viewer. The page renders to a canvas with a 1,600 pixel long-side limit. A 15-second timer abandons the preview. These controls limit exposure. They cannot bound all parser memory or authenticate the contents.
 - The [checklist](../web/Checklist.tsx) reflects the selected promise, reviewed postings and outstanding questions. Attachments never set a field. Text suggestions must remain separate from confirmed values.
 
+## Selected-page text review · 1 January 2027
+
+The [reader](../web/pdf-text.ts) loads only for a PDF reading action. The existing local PDF.js worker renders the page and streams its text. Each page is limited to 1,800 text items, 18,000 text characters and 320 extracted lines, with up to 12 proposals from lines of at most 280 characters. Excessive input discards the partial reading. Page changes and closing the dialog cancel stale work. Ordinary previews skip text extraction.
+
+Line breaks, vertical changes and large horizontal gaps split text. An approximate rectangle in viewport percentages locates an excerpt through zoom and reload. Text renders as plain strings. The reader excludes uncertain wording, mixed or invalid amounts and conflicting order or destination cues. The reviewed [entry form](../web/CaseForms.tsx) still checks the case, dates, money and duplicate transfer rules. It requires an explicit source check, separate from choosing a suggestion.
+
+A local SHA-256 fingerprint identifies byte-identical PDFs for shared storage within one case. It cannot verify a seller or payment. The reader reuses a selected blob and its fingerprint across page changes. The [store](../web/case-store.ts) keeps the entire PDF, confirmed record and excerpt in one transaction. It keeps the existing version 2 database compatible with manual attachments. A [source index](../web/model.ts) lets the thread and follow-up resolve citations without repeatedly scanning the source list.
+
 ## First implementation sequence
 
 1. Implemented the [Node demo](../demo.js) and [case tests](../tests/review-case.test.js) for A, B and C. They exercise conflicts and corrections without UI or storage. The original CLI remains runnable.

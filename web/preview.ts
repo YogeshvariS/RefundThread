@@ -1,4 +1,5 @@
-import { CaseError, type FileInfo } from './manual'
+import type { Reading } from './pdf-text'
+import { CaseError, type FileInfo, type ManualCase } from './manual'
 
 const MAX_BYTES = 5 * 1024 * 1024
 const MAX_PIXELS = 12_000_000
@@ -55,18 +56,32 @@ function checkDimensions(width: number, height: number) {
   }
 }
 
-export async function previewFile(blob: Blob, page: number, signal: AbortSignal) {
+// A Blob is immutable. Page changes can reuse its fingerprint without retaining its bytes.
+const identities = new WeakMap<Blob, string>()
+
+export async function previewFile(blob: Blob, page: number, signal: AbortSignal, scope?: Pick<ManualCase, 'order' | 'destination'>) {
   const type = await fileType(blob)
   if (type !== blob.type) throw new CaseError('The local file type does not match its contents.')
   const data = await blob.arrayBuffer()
   signal.throwIfAborted()
   const canvas = document.createElement('canvas')
   let pages = 1
+  let reading: Reading | undefined
+  let documentId: string | undefined
   if (type === 'application/pdf') {
     const [pdf, worker] = await Promise.all([
       import('pdfjs-dist'), import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
     ])
     signal.throwIfAborted()
+    if (scope) {
+      documentId = identities.get(blob)
+      if (!documentId) {
+        const digest = await crypto.subtle.digest('SHA-256', data)
+        documentId = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('')
+        identities.set(blob, documentId)
+        signal.throwIfAborted()
+      }
+    }
     pdf.GlobalWorkerOptions.workerSrc = worker.default
     const task = pdf.getDocument({
       data, stopAtErrors: true, maxImageSize: MAX_PIXELS, canvasMaxAreaInBytes: MAX_PIXELS * 4,
@@ -89,6 +104,12 @@ export async function previewFile(blob: Blob, page: number, signal: AbortSignal)
       canvas.height = Math.ceil(viewport.height)
       // Render page pixels only. Never mount annotation links, scripts, forms or embedded actions.
       await sheet.render({canvas, viewport, annotationMode: pdf.AnnotationMode.DISABLE}).promise
+      if (scope) {
+        signal.throwIfAborted()
+        const { readPage } = await import('./pdf-text')
+        signal.throwIfAborted()
+        reading = await readPage(sheet, scope.order, scope.destination, signal)
+      }
     } catch (error) {
       if (error instanceof Error && error.name === 'PasswordException') throw new CaseError('Encrypted PDFs are unsupported.')
       throw error
@@ -111,5 +132,5 @@ export async function previewFile(blob: Blob, page: number, signal: AbortSignal)
     } finally { image.close() }
   }
   signal.throwIfAborted()
-  return { canvas, info: { type, page, pages, bytes: blob.size } }
+  return { canvas, reading, documentId, info: { type, page, pages, bytes: blob.size } }
 }

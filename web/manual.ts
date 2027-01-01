@@ -1,3 +1,4 @@
+import type { Suggestion } from './pdf-text'
 import { reviewCase, type Snapshot, type Entry, type Source } from './model'
 
 export const destinations = ['Bank account', 'Card', 'UPI'] as const
@@ -24,8 +25,10 @@ export type Proof = {
   note: string
   reference: string
   sameAs?: string
+  pdf?: Suggestion & { documentId: string }
 }
 export type FileInfo = {
+  sharedPdf?: string
   type: 'application/pdf' | 'image/png' | 'image/jpeg'
   bytes: number
   page: number
@@ -102,7 +105,15 @@ export function duplicateOf(item: ManualCase, proof: Proof) {
     transferKey(p.reference) === key)
 }
 
+export function pdfCorrection(proof: Proof) {
+  const source = proof.pdf
+  return Boolean(source && (source.paise !== proof.paise ||
+    (source.date && source.date !== proof.date) ||
+    (source.reference && transferKey(source.reference) !== transferKey(proof.reference))))
+}
+
 function locator(proof: Proof) {
+  if (proof.pdf) return [proof.pdf.documentId, proof.pdf.page, proof.pdf.line].join('/')
   return JSON.stringify([proof.label, proof.location].map(s => s.trim().toLowerCase().replace(/\s+/g, ' ')))
 }
 
@@ -128,6 +139,7 @@ export function snapshotOf(item: ManualCase): Snapshot {
   }]
   const refs = new Map<string, string>()
   const locators = new Map<string, string>()
+  const excerpts = new Set<string>()
   const ambiguous = new Set<string>()
   const primary = new Map<string, { source: Proof; event: Entry }>()
   const promises = item.records.filter(r => r.type === 'promise')
@@ -150,8 +162,27 @@ export function snapshotOf(item: ManualCase): Snapshot {
     field(proof.label, 70, 'the source label')
     field(proof.location, 100, 'the source location')
     field(proof.note, 500, 'the note', false)
+    const { pdf } = proof
+    if (pdf) {
+      const file = item.files?.[proof.id]
+      if (file?.type !== 'application/pdf' || (file.sharedPdf && file.sharedPdf !== pdf.documentId) || pdf.page !== file.page || pdf.type !== proof.type ||
+          !Number.isInteger(pdf.page) || pdf.page < 1 || pdf.page > file.pages ||
+          !Number.isInteger(pdf.line) || pdf.line < 1 || pdf.line > 320 ||
+          !/^[a-f0-9]{64}$/.test(pdf.documentId) ||
+          (pdf.order && pdf.order.toUpperCase() !== item.order.toUpperCase())) {
+        throw new CaseError('Check the PDF page, order and record type before saving.')
+      }
+      if (pdf.bounds && !Object.values(pdf.bounds).every(v => Number.isFinite(v) && v >= 0 && v <= 100)) {
+        throw new CaseError('Check the PDF source location.')
+      }
+      validMoney(pdf.paise)
+      field(pdf.excerpt, 280, 'the PDF excerpt')
+      if (excerpts.has(locator(proof))) throw new CaseError('This PDF line is already saved. Open the original record instead.')
+      excerpts.add(locator(proof))
+    }
     const citation = { sourceId: proof.id, location: proof.location }
-    sources.push({ id: proof.id, date: proof.date, label: proof.label, original: proof.paise, text: proof.note })
+    sources.push({ id: proof.id, date: proof.date, label: proof.label, original: pdf?.paise ?? proof.paise,
+      corrected: pdfCorrection(proof), text: pdf?.excerpt ?? proof.note })
     if (proof.type === 'refund') {
       // Day 7 allowed two references to cite the same row. Keep old orders editable,
       // but withhold their comparison until the buyer corrects the source locations.

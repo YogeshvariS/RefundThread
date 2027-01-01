@@ -26,6 +26,7 @@ export function PromiseDecision({ item, save, cancel, fail }: FormActions & { it
             <b>{money(p.paise)} <span className="source-tag">{p.id}</span></b>
             <small>{p.date} · {p.label}</small>
             <small>{p.location}</small>
+            {p.pdf && <q>{p.pdf.excerpt}</q>}
             {p.note && <q>{p.note}</q>}
             {late && <small className="caution">A credit predates this promise. Check the dates before selecting it.</small>}
           </span>
@@ -47,17 +48,18 @@ type ChecklistProps = {
   result: Review
   addPromise: () => void
   addCredit: () => void
+  readPdf: () => void
   decide: () => void
   inspect: (ids: string[]) => void
 }
 
-export function Checklist({ item, result, addPromise, addCredit, decide, inspect }: ChecklistProps) {
+export function Checklist({ item, result, addPromise, addCredit, readPdf, decide, inspect }: ChecklistProps) {
   const promises = item.records.filter(p => p.type === 'promise')
   const credits = item.records.filter(p => p.type === 'refund' && !p.sameAs)
   const pending = result.timeline.filter(e => e.status === 'pending').flatMap(e => e.citations.map(c => c.sourceId))
   const conflict = promises.length > 1 && !item.choice
   const chosen = promises.find(p => p.id === item.choice?.selected) ?? (promises.length === 1 ? promises[0] : undefined)
-  const files = Object.keys(item.files ?? {}).length
+  const files = new Set(Object.entries(item.files ?? {}).map(([id, info]) => info.sharedPdf ?? id)).size
   return <section className="card action checklist">
     <h2><ClipboardCheck/>Evidence checklist</h2>
     {pending.length > 0 && <div className="conflict-box">
@@ -96,6 +98,10 @@ export function Checklist({ item, result, addPromise, addCredit, decide, inspect
         result.totals.difference > 0 ? 'Check for another posting or ask for the remaining payment reference.' :
         'More was credited than promised. Check which transfers belong to this order.'}
     </div>}
-    <div className="file-tip"><FileText/>{files ? files + (files === 1 ? ' local attachment' : ' local attachments') : 'Optional files'} · Open an event to attach an image or PDF.</div>
+    <div className="pdf-start">
+      <button className="outline" onClick={readPdf}><FileText/>Read a PDF</button>
+      <small>Check suggested promises and credits before saving.</small>
+    </div>
+    <div className="file-tip">{files ? files + (files === 1 ? ' local attachment' : ' local attachments') + ' · ' : ''}Open an event to view or attach a file.</div>
   </section>
 }

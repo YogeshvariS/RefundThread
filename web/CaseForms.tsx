@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowRight, Check, FileText, LockKeyhole, Paperclip, Pencil, Trash2 } from 'lucide-react'
+import { Excerpt, excerptLocation, type PdfSource } from './PdfSuggestions'
 import { decimal, money, parseAmount } from './model'
 import {
-  canLink, duplicateOf, related, withoutProof, destinations, newCase, reviseProof, snapshotOf, today, type ManualCase, type Destination, type Proof,
+  canLink, duplicateOf, pdfCorrection, related, withoutProof, destinations, newCase, reviseProof, snapshotOf, today, type ManualCase, type Destination, type Proof,
 } from './manual'
 
 export type FormActions = {
@@ -67,8 +68,10 @@ export function OrderForm({ item, save, fail, cancel }: FormActions & { item?: M
   </form>
 }
 
-type ProofProps = FormActions & { item: ManualCase; type: Proof['type']; before?: Proof }
-export function ProofForm({ item, type, before, save, fail, cancel }: ProofProps) {
+type ProofProps = FormActions & { item: ManualCase; type: Proof['type']; before?: Proof; source?: PdfSource }
+export function ProofForm({ item, type, before, source, save, fail, cancel }: ProofProps) {
+  const pdf = source ?? before?.pdf
+  const [checked, setChecked] = useState(false)
   const [review, setReview] = useState<Proof>()
   const [duplicate, setDuplicate] = useState<{ original: Proof; candidate: Proof }>()
   const credit = type === 'refund'
@@ -87,6 +90,10 @@ export function ProofForm({ item, type, before, save, fail, cancel }: ProofProps
         label: text(fields, 'label'), location: text(fields, 'location'),
         note: text(fields, 'note'), reference: text(fields, 'reference'),
       }
+      if (pdf) {
+        proof.pdf = pdf
+        proof.location = excerptLocation(pdf)
+      }
       if (before?.sameAs) proof.sameAs = before.sameAs
       try { reviseProof(item, proof) }
       catch (error) {
@@ -102,21 +109,22 @@ export function ProofForm({ item, type, before, save, fail, cancel }: ProofProps
   }
   return <>
     <form autoComplete="off" className="case-form" onSubmit={submit} hidden={Boolean(review)} onInput={() => { setDuplicate(undefined); fail(null) }}>
+      {pdf && <Excerpt pdf={pdf}/>}
       <p>{credit ? 'Enter only money posted to the selected destination. An initiation or a voucher does not count.' :
         'Use the amount the seller agreed to refund. The purchase price can be different.'}</p>
       <div className="fields">
-        <Amount label={credit ? 'Credit amount' : 'Promised amount'} value={before?.paise}/>
+        <Amount label={credit ? 'Credit amount' : 'Promised amount'} value={before?.paise ?? source?.paise}/>
         <label>{credit ? 'Posting date' : 'Promise date'}<input name="date" required type="date"
-          defaultValue={before?.date} min={item.purchased} max={today()}/></label>
+          defaultValue={before?.date ?? source?.date} min={item.purchased} max={today()}/></label>
         <label>Order ID<input name="order" required maxLength={52} defaultValue={before?.order ?? item.order}/></label>
         <DestinationField value={before?.destination ?? item.destination}/>
       </div>
       {credit && <label>Transaction reference<input name="reference" required maxLength={64}
-        placeholder="Reference on the posted credit" defaultValue={before?.reference}/></label>}
+        placeholder="Reference on the posted credit" defaultValue={before?.reference ?? source?.reference}/></label>}
       <div className="fields">
-        <label>Source label<input name="label" required maxLength={70} defaultValue={before?.label}
+        <label>Source label<input name="label" required maxLength={70} defaultValue={before?.label ?? (source && (credit ? 'Payment PDF' : 'Seller PDF'))}
           placeholder={credit ? 'Bank statement' : 'Seller email'}/></label>
-        <label>Where to find it<input name="location" required maxLength={100} defaultValue={before?.location}
+        <label>Where to find it<input name="location" required maxLength={100} readOnly={Boolean(pdf)} defaultValue={pdf ? excerptLocation(pdf) : before?.location}
           placeholder={credit ? 'Page 1, row 3' : '10 Dec, line 2'}/></label>
       </div>
       <label>Evidence note <span>(optional)</span><textarea rows={2} maxLength={500} name="note"
@@ -136,7 +144,7 @@ export function ProofForm({ item, type, before, save, fail, cancel }: ProofProps
           }}>Review as one credit</button> :
           <p>The amounts and dates must match, and the source locations must differ. Correct the details before linking.</p>}
       </div>}
-      <div className="actions"><button type="button" className="outline" onClick={cancel}>Cancel</button>
+      <div className="actions"><button type="button" className="outline" onClick={cancel}>{source ? 'Back to PDF' : 'Cancel'}</button>
         <button className="primary">Review {word}<ArrowRight/></button>
       </div>
     </form>
@@ -145,11 +153,18 @@ export function ProofForm({ item, type, before, save, fail, cancel }: ProofProps
       {review.sameAs && <><p><b>Count one posting with two sources?</b> Check the two references and both source locations.</p>
         <ProofDetails proof={item.records.find(p => p.id === review.sameAs)!}/></>}
       <ProofDetails proof={review}/>
+      {pdf && <>
+        {pdfCorrection(review) && <p className="correction">The comparison will use your correction. Sharing will pause while the amount, date or reference differs from this excerpt.</p>}
+        <label className="pdf-confirm">
+          <input type="checkbox" checked={checked} onChange={e => setChecked(e.target.checked)}/>
+          <span>I checked the PDF page, order, destination and {credit ? 'posted payment' : 'seller promise'}. Save this record with its source.</span>
+        </label>
+      </>}
       {type === 'promise' && item.records.some(p => p.type === 'promise' && p.id !== before?.id) &&
         <p>All promises will stay visible. Choose the applicable one before using the balance.</p>}
       <div className="actions">
-        <button className="outline" onClick={() => { fail(null); setReview(undefined) }}>Back to edit</button>
-        <button className="primary" onClick={() => save(reviseProof(item, review))}>
+        <button className="outline" onClick={() => { fail(null); setChecked(false); setReview(undefined) }}>Back to edit</button>
+        <button className="primary" disabled={Boolean(pdf) && !checked} onClick={() => save(reviseProof(item, review))}>
           <Check/>{before ? 'Confirm changes' : review.sameAs ? 'Link and count once' : 'Confirm ' + word}
         </button>
       </div>
@@ -160,7 +175,7 @@ export function ProofForm({ item, type, before, save, fail, cancel }: ProofProps
 export function ProofDetails({ proof }: { proof: Proof }) {
   return <article className="source">
     <b><FileText/>{proof.label}<span className="source-tag">{proof.id}</span></b>
-    <small>{proof.location} · Entered manually</small>
+    {proof.pdf ? <Excerpt pdf={proof.pdf} proof={proof}/> : <small>{proof.location} · Entered manually</small>}
     <dl className="proof-list">
       <div><dt>{proof.type === 'promise' ? 'Promised' : 'Posted'}</dt><dd>{money(proof.paise)}</dd></div>
       <div><dt>Date</dt><dd>{proof.date}</dd></div>
@@ -201,7 +216,9 @@ export function Records({ item, selected, edit, save, file }: {
           {item.choice.selected === id ? 'Selected' : 'Alternative'} · {item.choice.reason}
         </small>}
         {!item.closed && (removing === id ? <>
-          <p>Removing {id} will also update the comparison and message.{item.files?.[id] && ' Its local file will be deleted too.'}</p>
+          <p>Removing {id} will also update the comparison and message.{item.files?.[id] &&
+            (proof.pdf && item.records.some(other => other.id !== id && other.pdf?.documentId === proof.pdf?.documentId)
+              ? ' The shared PDF remains available on the other record.' : ' Its local file will be deleted too.')}</p>
           {related(item, proof).length > 0 && <><p>Check the remaining source before confirming that this credit should still count once.</p>
             {related(item, proof).map(other => <ProofDetails key={other.id} proof={other}/>)}</>}
           {proof.type === 'promise' && item.records.filter(p => p.type === 'promise').length === 2 &&

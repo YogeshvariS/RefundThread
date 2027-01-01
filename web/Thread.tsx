@@ -5,7 +5,7 @@ import {
   ReceiptText, Split, Timer, Undo2, Paperclip,
 } from 'lucide-react'
 import {
-  candidate, followUp, ids, isAdjusted, linkCredits, money, reviewCase, shortDate, withCredit,
+  candidate, followUp, ids, isAdjusted, linkCredits, money, reviewCase, shortDate, sourceIndex, withCredit,
   type Entry, type Snapshot, type CaseId, type Source,
 } from './model'
 
@@ -74,7 +74,7 @@ const events = {
 export function Thread({ data, inspect, attachments }: View & { attachments?: Record<string, unknown> }) {
   const [filter, setFilter] = useState('all')
   const manual = data.sources.some(s => s.id === 'O1')
-  const byId = new Map(data.sources.map(source => [source.id, source]))
+  const byId = sourceIndex(data)
   const multiple = manual && data.events.filter(e => e.type === 'promise').length > 1
   const deciding = multiple && !data.events.some(e => e.type === 'promise' && e.status === 'excluded')
   const rows: { source: Source; entry?: Entry }[] = data.events.map(entry =>
@@ -107,7 +107,7 @@ export function Thread({ data, inspect, attachments }: View & { attachments?: Re
               {deciding ? 'Review' : entry.status === 'excluded' ? 'Alternative' : 'Selected'}
             </small>}
             {manual && sources.length > 1 && <small>Counted once</small>}
-            {entry.status === 'pending' ? <small>Pending</small> : isAdjusted(data, entry) && <small>Buyer edit</small>}
+            {entry.status === 'pending' ? <small>Pending</small> : isAdjusted(data, entry) && <small>{manual ? 'Buyer correction' : 'Buyer edit'}</small>}
           </>}</span>
           <ChevronRight/>
         </button>
@@ -172,9 +172,10 @@ export function NextAction({ id, data, change, inspect, preview, setPreview }: A
 
 export function Draft({ data, inspect, output, copied, order }: View & { output: (copy: boolean) => void; copied: boolean; order?: string }) {
   const draft = followUp(data, order)
+  const corrected = order && data.events.some(e => e.status === 'confirmed' && isAdjusted(data, e))
   return <section className="card draft">
     <h2><MessageCircle/>Follow-up message</h2>
-    {order && <small>Based on your manual entries. Check before sharing.</small>}
+    {order && <small>Based on your confirmed records. Check before sharing.</small>}
     {draft ? <>
       <p>{draft.split(/(\[[^\]]+\])/).map((part, i) => part.startsWith('[')
         ? <button className="cite" key={i} onClick={() => inspect(part.slice(1,-1).split(', '))}>{part}</button> : part)}</p>
@@ -182,7 +183,8 @@ export function Draft({ data, inspect, output, copied, order }: View & { output:
         <button className="text-button" onClick={() => output(true)}>{copied ? <><Check/>Copied</> : <><Copy/>Copy message</>}</button>
         <button className="icon-button" aria-label="Download message as text" title="Download text" onClick={() => output(false)}><Download/></button>
       </div>
-    </> : <p>{order ? 'Resolve the evidence checklist before copying or downloading a message.' :
+    </> : <p>{corrected ? 'Sharing paused. A buyer correction differs from the PDF. Check the marked record and correct it or replace it with matching evidence.' :
+      order ? 'Resolve the evidence checklist before copying or downloading a message.' :
       'Resolve pending decisions and check that amounts match the original records to prepare a message.'}</p>}
   </section>
 }

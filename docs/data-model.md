@@ -29,7 +29,15 @@ One case holds a purchase (O1), seller promises (P) and posted credit records (C
 
 A supporting credit record keeps its own label, location and transfer reference, plus a link to the primary record. They must agree on order, destination, normalized reference, date and integer paise. A statement and alert can therefore supply two citations for a single event. The [manual path](../web/CaseForms.tsx) requests reconfirmation of the surviving evidence before removing a linked record. If the primary is removed, the first survivor becomes primary. The demo engine can still leave a partial removal pending when it lacks per-source references.
 
-The [database](../web/case-store.ts) keeps optional file metadata by source ID. The original bytes are separate and a saved PDF page is one-based. A file is for inspection only. The stored location and manual text remain buyer assertions.
+The [database](../web/case-store.ts) keeps optional file metadata by source ID. The original bytes are separate and a saved PDF page is one-based. Attaching a file by itself supplies no confirmed amounts.
+
+## PDF sources · Day 9
+
+A [suggestion](../web/pdf-text.ts) contains the proposed type and paise, a one-based page and extracted line, the source excerpt and optional highlight bounds, date, reference and order. The line number indexes the reader's text order. The line may differ from any printed numbering. Suggestions exist only in the open dialog.
+
+On confirmation the [record](../web/manual.ts) retains the proposal and a local document identifier beside the reviewed fields. Reusing the same document, page and line is blocked in that order. Two lines quoting one payment can still be reviewed and explicitly linked. The entered note is kept separately. Missing dates or references supplied by the buyer are labeled. A change to a supplied amount, date or normalized transfer reference pauses sharing while the affected event is part of the comparison.
+
+The [case store](../web/case-store.ts) stores shared PDF bytes under the order ID and document fingerprint. A manual attachment keeps its existing source key. Removing an excerpt releases its original only after the last link in that order is gone.
 
 ## Worked example
 

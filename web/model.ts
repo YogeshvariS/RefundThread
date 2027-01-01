@@ -8,7 +8,7 @@ export const cases = {
   C: { name: 'Desk lamp', shop: 'Order C', order: 'C', topic: 'Missing proof' },
 }
 export type CaseId = keyof typeof cases
-export type Source = { id: string; label: string; date: string; text: string; original?: number }
+export type Source = { id: string; label: string; date: string; text: string; original?: number; corrected?: boolean }
 export type Entry = {
   id: string
   type: 'purchase' | 'promise' | 'initiated' | 'refund'
@@ -48,13 +48,7 @@ export function money(paise: number) {
   return '₹' + Number(whole).toLocaleString('en-IN') + (part === '00' ? '' : '.' + part)
 }
 
-export function parseAmount(text: string) {
-  if (!/^\d{1,14}(\.\d{1,2})?$/.test(text.trim())) throw Error('Enter rupees with up to two decimal places.')
-  const [whole, part = ''] = text.trim().split('.')
-  const paise = Number(whole + part.padEnd(2, '0'))
-  if (!Number.isSafeInteger(paise) || paise < 1) throw Error('Enter a positive amount within the safe range.')
-  return paise
-}
+export { parseAmount } from './amount'
 
 export function shortDate(date: string) {
   return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(date))
@@ -129,21 +123,35 @@ export function checkScope(id: CaseId, data: Snapshot) {
   }
 }
 
+const sourcesBySnapshot = new WeakMap<Snapshot, Map<string, Source>>()
+export function sourceIndex(data: Snapshot) {
+  let index = sourcesBySnapshot.get(data)
+  if (!index) {
+    index = new Map(data.sources.map(s => [s.id, s]))
+    sourcesBySnapshot.set(data, index)
+  }
+  return index
+}
+
 export function isAdjusted(data: Snapshot, e: Entry) {
-  return e.citations.some(c => data.sources.find(s => s.id === c.sourceId)?.original !== e.paise)
+  const sources = sourceIndex(data)
+  return e.citations.some(c => {
+    const source = sources.get(c.sourceId)
+    return source?.corrected || source?.original !== e.paise
+  })
 }
 
 // This takes the actual case only. The view never stores a second snapshot or cached draft.
 export function followUp(data: Snapshot, order?: string) {
   const prefix = order ? 'Regarding order ' + order + '. ' : ''
   const { totals, timeline, issues, missing } = reviewCase(data)
-  if (issues.length) return ''
+  if (issues.length || timeline.some(e => e.status === 'confirmed' && isAdjusted(data, e))) return ''
   if (!totals) return prefix + (missing.includes('Refund promise')
     ? 'Could you confirm the refund amount in writing?'
     : 'Could you share the payment confirmation, posting date and transaction reference for this refund?')
   const promise = timeline.find(e => e.id === totals.promiseId)!
-  const credits = timeline.filter(e => totals.creditIds.includes(e.id))
-  if ([promise, ...credits].some(e => isAdjusted(data, e))) return ''
+  const usedCredits = new Set(totals.creditIds)
+  const credits = timeline.filter(e => usedCredits.has(e.id))
   const cite = (entries: Entry[]) => ' [' + ids(entries).join(', ') + ']'
   const summary = prefix + 'You confirmed a ' + money(totals.promised) + ' refund' + cite([promise]) +
     '. I can see ' + credits.map(e => money(e.paise) + ' posted on ' + shortDate(e.date) + (order ? ' ' + e.date.slice(0, 4) : '') + cite([e])).join(' and ') + '. '

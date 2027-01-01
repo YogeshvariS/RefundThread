@@ -17,7 +17,7 @@ import { Draft, Overview, Thread } from './Thread'
 import { outputMessage } from './output'
 
 type Dialog = 'New case' | 'Edit case' | 'Add promise' | 'Add credit' | 'Edit record' |
-  'Source details' | 'Choose promise' | 'Source file' | 'Delete case' | 'Quick guide' | 'Demo cases'
+  'Read a PDF' | 'Source details' | 'Choose promise' | 'Source file' | 'Delete case' | 'Quick guide' | 'Demo cases'
 
 export function ManualWorkspace({ id }: { id?: string }) {
   const [rows, setRows] = useState<ManualCase[]>([])
@@ -110,7 +110,9 @@ export function ManualWorkspace({ id }: { id?: string }) {
     if (!item || !data) return
     void run(async () => {
       await caseStore({ action: 'check', item })
-      const sent = await outputMessage(followUp(data, item.order), copy, 'case')
+      const draft = followUp(data, item.order)
+      if (!draft) return
+      const sent = await outputMessage(draft, copy, 'case')
       if (sent === 'failed') setError('Clipboard access unavailable. Download the message instead.')
       if (sent === 'copied') setCopied(true)
       if (sent === 'downloaded') setNotice('Message exported as text.')
@@ -155,12 +157,13 @@ export function ManualWorkspace({ id }: { id?: string }) {
                 {item.closed ? <section className="card action"><h2><CircleCheck/>Case closed</h2>
                   <p>Reopen the case to change its records. Closing a case does not confirm a payment.</p></section> :
                   <Checklist item={item} result={result!} inspect={inspect}
+                    readPdf={() => { setFileId(''); open('Read a PDF') }}
                     addPromise={() => open('Add promise')} addCredit={() => open('Add credit')}
                     decide={() => open('Choose promise')}/>}
                 <Draft data={data} inspect={inspect} order={item.order} output={output} copied={copied}/>
               </div>
             </div>
-            <footer><LockKeyhole/>Manual entries · Saved in this browser profile</footer>
+            <footer><LockKeyhole/>Buyer-reviewed records · Saved in this browser profile</footer>
           </>}
       </main>
     </div>
@@ -172,8 +175,9 @@ export function ManualWorkspace({ id }: { id?: string }) {
         {item && (modal === 'Add credit' || modal === 'Add promise' || modal === 'Edit record') &&
           <ProofForm {...formActions} item={item} before={editing} type={editing?.type ?? (modal === 'Add credit' ? 'refund' : 'promise')}/>}
         {item && modal === 'Choose promise' && <PromiseDecision {...formActions} item={item}/>}
-        {item && modal === 'Source file' && <FilePanel item={item} sourceId={fileId} save={save}
-          back={() => open('Source details')}/>}
+        {item && (modal === 'Source file' || modal === 'Read a PDF') &&
+          <FilePanel item={item} sourceId={fileId} save={save} fail={fail}
+            back={fileId ? () => open('Source details') : close}/>}
         {item && modal === 'Source details' && <Records item={item} selected={selected} save={save}
           file={id => { setFileId(id); open('Source file') }}
           edit={proof => { setEditing(proof); open('Edit record') }}/>}
@@ -192,7 +196,7 @@ export function ManualWorkspace({ id }: { id?: string }) {
           <h3>1. Create one case per order</h3>
           <p>Enter the purchase details and choose where the refund should arrive. Use fictional examples and omit sensitive data. The prototype saves each confirmed change locally.</p>
           <h3>2. Check each record</h3>
-          <p>Enter the promised amount separately from the purchase price. Add posted credits with distinct transaction references. Leave initiations out. Keep alternate promises and choose which applies. If references repeat, compare the sources before linking one posting. Open an event to attach a fictional image or PDF. Files stay local and never set an amount automatically.</p>
+          <p>Enter the promised amount separately from the purchase price. Add posted credits with distinct transaction references. Leave initiations out. Keep alternate promises and choose which applies. If references repeat, compare the sources before linking one posting. Open an event to attach a fictional image or PDF. Files stay local. Choose Read a PDF on the checklist to check a suggested promise or credit. Compare the page, fill missing fields, review and confirm. Scans require manual entry. A correction that differs from the PDF pauses sharing.</p>
           <h3>3. Review the follow-up</h3>
           <p>Amounts reflect what you entered. Check linked sources before copying or downloading. Nothing is sent automatically.</p>
           <h3>4. Manage local data</h3>

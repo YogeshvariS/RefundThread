@@ -1,3 +1,4 @@
+import { applies, type Breakdown } from './settlement'
 import engine from 'refund-engine'
 import cards from 'buyer-cases'
 
@@ -19,7 +20,7 @@ export type Entry = {
   reference?: string
   citations: { sourceId: string; location: string }[]
 }
-export type Snapshot = { sources: Source[]; events: Entry[] }
+export type Snapshot = { sources: Source[]; events: Entry[]; split?: Breakdown }
 export type Review = {
   timeline: Entry[]
   missing: string[]
@@ -33,7 +34,16 @@ const reviews = new WeakMap<Snapshot, Review>()
 export function reviewCase(data: Snapshot): Review {
   const known = reviews.get(data)
   if (known) return known
+  const { split } = data
   const result = engine.reviewCase(data)
+  // The shared engine validates and totals posted cash once. Preserve gross source
+  // values in the timeline and project only the reviewed cash obligation.
+  if (split && !split.decision) {
+    result.issues.push({ code: 'terms', eventIds: [] })
+    result.totals = null
+  } else if (split?.cash !== undefined && result.totals) {
+    result.totals = { ...result.totals, promised: split.cash, difference: split.cash - result.totals.received }
+  }
   reviews.set(data, result)
   return result
 }
@@ -146,6 +156,31 @@ export function followUp(data: Snapshot, order?: string) {
   const prefix = order ? 'Regarding order ' + order + '. ' : ''
   const { totals, timeline, issues, missing } = reviewCase(data)
   if (issues.length || timeline.some(e => e.status === 'confirmed' && isAdjusted(data, e))) return ''
+  const split = data.split
+  if (split?.rows.some(row => sourceIndex(data).get(row.id)?.corrected)) return ''
+  if (split?.decision && split.promise && split.cash !== undefined) {
+    const { decision, promise, rows, cash } = split
+    const included = rows.filter(r => applies(decision.choices[r.id]))
+    const idsUsed = [promise.id, ...included.map(r => r.id)]
+    const cite = (keys: string[]) => ' [' + keys.join(', ') + ']'
+    let text = prefix + 'I understand the refund promise is ' + money(promise.paise) + cite([promise.id]) + '. '
+    for (const row of rows) {
+      const choice = decision.choices[row.id]
+      const term = (row.type === 'store' ? 'store credit' : 'deduction') + ' of ' + money(row.paise) + cite([row.id])
+      text += choice === 'net' ? 'The stated amount already reflects the ' + term + '. ' :
+        choice === 'separate' ? 'Please clarify the separate ' + term + '. ' :
+        choice === 'awaiting' ? 'Please confirm issuance of the agreed ' + term + '. ' :
+        'I included the agreed ' + term + ' in the split. '
+    }
+    text += 'That leaves ' + money(cash) + ' in cash' + cite(idsUsed) + '.'
+    if (!cash) return text
+    if (!totals) return text + ' Could you share the payment confirmation, date and reference?'
+    const posted = ids(timeline.filter(e => e.type === 'refund' && e.status === 'confirmed'))
+    text += ' I can see ' + money(totals.received) + ' posted' + cite(posted) + '.'
+    return text + (totals.difference === 0 ? ' The cash amounts match.' :
+      ' Could you clarify the ' + (totals.difference > 0 ? 'remaining ' : 'extra ') +
+      money(totals.difference) + cite([...idsUsed, ...posted]) + '?')
+  }
   if (!totals) return prefix + (missing.includes('Refund promise')
     ? 'Could you confirm the refund amount in writing?'
     : 'Could you share the payment confirmation, posting date and transaction reference for this refund?')

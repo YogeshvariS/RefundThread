@@ -115,3 +115,11 @@ The owner requested PDF text extraction with source links and buyer confirmation
 - The first run exposed a destination filter applied too broadly and a test expecting unformatted rupees. Corrected both and added a dense-page check. After the fixes, all 30 Node tests and 58 Playwright checks passed with zero failures. Type-checking and the production build passed.
 - [Internal estimate](scorecard.md) moved from 42 to 43. One craft point reflects a working excerpt-to-confirmation flow with reviewable corrections. No increase for model settings, buyer evidence or deployment. See the [capability matrix](capability-matrix.md) and [model record](model-usage.md).
 - Next, check more layouts and mixed payment terms, including cash, credit and deductions. The owner is handling independent validation separately. Find the change with `git log -1 --diff-filter=A --format="%h %cI %s" -- codex-evidence/05-pdf-suggestions.md`.
+
+## 2 January 2027 · Day 10 milestone · Build, Review, Test, Automate and Document
+
+The owner requested mixed cash, store credits, deductions and stronger PDF payment detection. The [walkthrough and evidence](06-mixed-refunds.md) cover a wrapped promise, activity table and bank statement. The sample’s linked text download asks about ₹400. Buyer validation remains with the owner.
+
+- A combined balance and reference needed a header-aware rule. Fixed dense-page cancellation and corrected a store-credit test. The final `npm run check` passed all 30 Node tests, type-checking, the production build and all 74 Playwright checks.
+- The [internal estimate](scorecard.md) remains 43/100. This strengthens existing engineering coverage. Independent validation, report generation and release evidence remain open.
+- Next, verify storage capacity, privacy and recovery. The internal 20 January target is 18 calendar days away. Find the change with `git log -1 --diff-filter=A --format="%h %cI %s" -- codex-evidence/06-mixed-refunds.md`.

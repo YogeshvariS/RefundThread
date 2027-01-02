@@ -3,6 +3,7 @@ import { ArrowLeft, ChevronLeft, ChevronRight, FileSearch, Paperclip, Trash2, Zo
 import { CaseError, type ManualCase } from './manual'
 import { readFile, type Upload } from './case-store'
 import { fileHelp, previewFile, validatedBlob } from './preview'
+import { kinds } from './settlement'
 import { Excerpt, Suggestions, type PdfSource } from './PdfSuggestions'
 import { ProofForm } from './CaseForms'
 import './pdf-review.css'
@@ -107,7 +108,7 @@ export function FilePanel({ item, sourceId, save, fail, back }: Props) {
     delete files[sourceId]
     save({ ...item, files })
   }
-  const newId = (selection?.type === 'refund' ? 'C' : 'P') + item.next
+  const newId = kinds[selection?.type ?? 'promise'].prefix + item.next
   return <div className={reading ? 'files pdf-work' : 'files'}>
     {!selection && <button className="text-button" onClick={back}><ArrowLeft/>{sourceId ? 'Source details' : 'Back to case'}</button>}
     {reading ? <div className="pdf-context">

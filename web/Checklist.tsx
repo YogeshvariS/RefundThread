@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { AlertTriangle, Check, CheckCircle2, ChevronRight, CircleDashed, ClipboardCheck, FileText, Plus, Wallet } from 'lucide-react'
-import { choosePromise, type ManualCase } from './manual'
+import { TermButtons } from './Terms'
+import { choosePromise, snapshotOf, type ManualCase } from './manual'
 import { money, type Review } from './model'
 import type { FormActions } from './CaseForms'
 
@@ -48,13 +49,16 @@ type ChecklistProps = {
   result: Review
   addPromise: () => void
   addCredit: () => void
+  store: () => void
+  fee: () => void
   readPdf: () => void
   decide: () => void
   inspect: (ids: string[]) => void
 }
 
-export function Checklist({ item, result, addPromise, addCredit, readPdf, decide, inspect }: ChecklistProps) {
+export function Checklist({ item, result, addPromise, addCredit, store, fee, readPdf, decide, inspect }: ChecklistProps) {
   const promises = item.records.filter(p => p.type === 'promise')
+  const noCash = item.terms && snapshotOf(item).split?.cash === 0
   const credits = item.records.filter(p => p.type === 'refund' && !p.sameAs)
   const pending = result.timeline.filter(e => e.status === 'pending').flatMap(e => e.citations.map(c => c.sourceId))
   const conflict = promises.length > 1 && !item.choice
@@ -85,6 +89,7 @@ export function Checklist({ item, result, addPromise, addCredit, readPdf, decide
     {item.choice && <div className="choice-note"><b>Using {item.choice.selected}</b>
       <p>{item.choice.reason}</p><button className="text-button" onClick={decide}>Review decision<ChevronRight/></button>
     </div>}
+    {noCash ? <div className="next-tip"><Wallet/>No cash posting expected. Check the agreed terms below.</div> :
     <div className="step">
       {credits.length && !pending.length ? <CheckCircle2/> : <CircleDashed/>}
       <div><b>Posted credits ({credits.length})</b>
@@ -92,15 +97,16 @@ export function Checklist({ item, result, addPromise, addCredit, readPdf, decide
           credits.length === 1 ? 'One confirmed payment' : 'Distinct confirmed payments'}</small>
       </div>
       <button className="primary" onClick={addCredit}><Plus/>Add credit</button>
-    </div>
+    </div>}
+    <TermButtons store={store} fee={fee}/>
     {result.totals && <div className="next-tip"><Wallet/>
-      {result.totals.difference === 0 ? 'All amounts match. Close this case when ready.' :
+      {result.totals.difference === 0 ? item.terms ? 'Cash matches. Check the other refund terms before closing.' : 'All amounts match. Close this case when ready.' :
         result.totals.difference > 0 ? 'Check for another posting or ask for the remaining payment reference.' :
         'More was credited than promised. Check which transfers belong to this order.'}
     </div>}
     <div className="pdf-start">
       <button className="outline" onClick={readPdf}><FileText/>Read a PDF</button>
-      <small>Check suggested promises and credits before saving.</small>
+      <small>Check suggested amounts and refund terms before saving.</small>
     </div>
     <div className="file-tip">{files ? files + (files === 1 ? ' local attachment' : ' local attachments') + ' · ' : ''}Open an event to view or attach a file.</div>
   </section>

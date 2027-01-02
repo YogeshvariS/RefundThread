@@ -1,3 +1,5 @@
+import { isTerm, kinds, settlement, type Decision, type Kind } from './settlement'
+import { unusableReference } from './payment'
 import type { Suggestion } from './pdf-text'
 import { reviewCase, type Snapshot, type Entry, type Source } from './model'
 
@@ -14,7 +16,7 @@ export type Order = {
 }
 export type Proof = {
   id: string
-  type: 'promise' | 'refund'
+  type: Kind
   order: string
   destination: Destination
   currency: 'INR'
@@ -42,6 +44,7 @@ export type ManualCase = Order & {
   closed: boolean
   next: number
   records: Proof[]
+  terms?: Decision
   choice?: { selected: string; reason: string }
   files?: Record<string, FileInfo>
 }
@@ -137,6 +140,9 @@ export function snapshotOf(item: ManualCase): Snapshot {
     id: 'event-O1', type: 'purchase', date: item.purchased, paise: item.paid, currency: 'INR',
     status: 'confirmed', citations: [{sourceId: 'O1', location: 'Order details'}],
   }]
+  if (item.terms) field(item.terms.reason, 250, 'the terms decision')
+  const split = settlement(item)
+  const termRows = new Set<string>()
   const refs = new Map<string, string>()
   const locators = new Map<string, string>()
   const excerpts = new Set<string>()
@@ -154,7 +160,7 @@ export function snapshotOf(item: ManualCase): Snapshot {
     if (proof.currency !== 'INR') throw new CaseError('Only INR records can be compared.')
     if (proof.order !== item.order) throw new CaseError('The order ID must match this case exactly.')
     if (proof.destination !== item.destination) throw new CaseError('This destination differs from the order. Keep the payments separate.')
-    if (!['promise', 'refund'].includes(proof.type) || !/^[PC][1-9]\d*$/.test(proof.id) ||
+    if (!Object.hasOwn(kinds, proof.type) || !/^[PCSD][1-9]\d*$/.test(proof.id) || proof.id[0] !== kinds[proof.type].prefix ||
         Number(proof.id.slice(1)) >= item.next) throw new CaseError('Invalid record identity.')
     validDate(proof.date)
     validMoney(proof.paise)
@@ -183,6 +189,12 @@ export function snapshotOf(item: ManualCase): Snapshot {
     const citation = { sourceId: proof.id, location: proof.location }
     sources.push({ id: proof.id, date: proof.date, label: proof.label, original: pdf?.paise ?? proof.paise,
       corrected: pdfCorrection(proof), text: pdf?.excerpt ?? proof.note })
+    if (proof.type === 'store' || proof.type === 'fee') {
+      const row = locator(proof)
+      if (termRows.has(row) || proof.reference || proof.sameAs) throw new CaseError('Use a distinct source location for each refund term.')
+      termRows.add(row)
+      continue
+    }
     if (proof.type === 'refund') {
       // Day 7 allowed two references to cite the same row. Keep old orders editable,
       // but withhold their comparison until the buyer corrects the source locations.
@@ -216,12 +228,12 @@ export function snapshotOf(item: ManualCase): Snapshot {
   }
 
   for (const id of ambiguous) primary.get(id)!.event.status = 'pending'
-  const snapshot = { sources, events }
+  const snapshot = { sources, events, split }
   const result = reviewCase(snapshot)
   if (result.issues.some(issue => issue.code === 'credit-before-promise')) {
     throw new CaseError('A credit predates the refund promise. Check both dates before comparing them.')
   }
-  if (result.issues.some(issue => issue.code !== 'conflicting-promises' && issue.code !== 'pending')) throw new CaseError('Check the records before combining these amounts.')
+  if (result.issues.some(issue => issue.code !== 'conflicting-promises' && issue.code !== 'pending' && issue.code !== 'terms')) throw new CaseError('Check the records before combining these amounts.')
   if (!result.totals) {
     let sum = 0
     for (const {event} of primary.values()) {
@@ -235,6 +247,7 @@ export function snapshotOf(item: ManualCase): Snapshot {
 
 export function reviseProof(item: ManualCase, proof: Proof): ManualCase {
   if (proof.type === 'refund') {
+    if (unusableReference(proof.reference, item.order)) throw new CaseError('Use the full posted transaction reference, distinct from the order ID.')
     const shared = item.records.find(r => r.id !== proof.id && r.type === 'refund' && locator(r) === locator(proof))
     if (shared) throw new CaseError('This source location already supports ' + shared.id + '. Check the exact row or message.')
   }
@@ -242,6 +255,7 @@ export function reviseProof(item: ManualCase, proof: Proof): ManualCase {
   const records = editing ? item.records.map(r => r.id === proof.id ? proof : r) : [...item.records, proof]
   const next = { ...item, records, next: editing ? item.next : item.next + 1 }
   if (proof.type === 'promise') delete next.choice
+  if (proof.type === 'promise' || isTerm(proof)) delete next.terms
   snapshotOf(next)
   return next
 }
@@ -255,6 +269,7 @@ export function withoutProof(item: ManualCase, proof: Proof): ManualCase {
   const next = { ...item, records: item.records.filter(p => p.id !== proof.id).map(p =>
     p.sameAs === proof.id ? { ...p, sameAs: p.id === survivors[0].id ? undefined : survivors[0].id } : p) }
   if (proof.type === 'promise') delete next.choice
+  if (proof.type === 'promise' || isTerm(proof)) delete next.terms
   if (item.files?.[proof.id]) {
     next.files = { ...item.files }
     delete next.files[proof.id]
@@ -263,7 +278,7 @@ export function withoutProof(item: ManualCase, proof: Proof): ManualCase {
 }
 
 export function choosePromise(item: ManualCase, selected: string, reason: string) {
-  const next = { ...item, choice: { selected, reason: reason.trim() } }
+  const next = { ...item, terms: undefined, choice: { selected, reason: reason.trim() } }
   snapshotOf(next)
   return next
 }
@@ -272,6 +287,9 @@ export function describeCase(item: ManualCase) {
   const result = reviewCase(snapshotOf(item))
   if (item.closed) return 'Closed'
   if (result.issues.length) return 'Decision needed'
+  const split = snapshotOf(item).split
+  if (split?.awaiting || Object.values(item.terms?.choices ?? {}).includes('separate')) return 'To review'
+  if (split?.cash === 0) return 'No cash due'
   if (!result.totals) return 'Needs evidence'
   if (result.totals.difference === 0) return 'Matched'
   return 'To review'

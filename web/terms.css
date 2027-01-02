@@ -1,0 +1,26 @@
+.term-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px }
+.term-buttons .outline { color: var(--teal); flex: 1 1 auto; font-size: 13px; padding: 8px; gap: 6px }
+.breakdown { padding: 23px; overflow-wrap: anywhere }
+.breakdown h2 { margin-bottom: 12px }
+.breakdown > button:not(.primary,.text-button), .cash-line {
+  display: flex; width: 100%; justify-content: space-between; gap: 10px; align-items: center;
+  font-size: 14px; text-align: left; min-height: 45px; padding: 10px 0; border-top: 1px solid var(--line)
+}
+.breakdown > button:not(.primary,.text-button) { border-radius: 0 }
+.breakdown > button:not(.primary):hover { color: var(--teal) }
+.breakdown > button > span { display: block }
+.breakdown > button small { display: inline-block; width: fit-content; color: var(--teal); font-size: 11px; background: #edf8f6; padding: 2px 5px; border-radius: 5px }
+.breakdown em,.term-form label small,.term-form q { display: block; font-size: 12px; font-style: normal; color: var(--muted); margin-top: 5px; font-weight: 450 }
+.breakdown p { color: var(--muted); font-size: 13px; margin-top: 10px; line-height: 1.55 }
+.breakdown .primary { margin-top: 14px; width: 100% }
+.breakdown .text-button { padding: 0; margin-top: 10px }
+.cash-line { background: #e7f7f3; padding: 14px; border-radius: 8px; color: #006357; border: 0 }
+.cash-line strong { font-size: 18px }
+.term-form select { margin-top: 10px }
+.manual .event-value small.term-tag { color: #905210 }
+@media(max-width:700px) {
+  .breakdown { padding: 16px }
+  .term-buttons .outline { font-size: 12px }
+  .term-form { grid-template-columns: minmax(0,1fr) }
+  .term-form select { font-size: 13px }
+}

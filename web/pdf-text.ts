@@ -1,4 +1,7 @@
 import type { PDFPageProxy } from 'pdfjs-dist'
+import { candidates } from './pdf-layout'
+import { unusableReference } from './payment'
+import type { Kind } from './settlement'
 import type { Destination } from './manual'
 import { parseAmount } from './amount'
 
@@ -6,8 +9,9 @@ import { parseAmount } from './amount'
 // Percentages on the same rotated viewport as the page canvas.
 export type Bounds = { left: number; top: number; width: number; height: number }
 export type Suggestion = {
+  layout?: 'Table row' | 'Wrapped text'
   bounds?: Bounds
-  type: 'promise' | 'refund'
+  type: Kind
   page: number
   line: number
   excerpt: string
@@ -32,17 +36,35 @@ const MAX_ITEMS = 1800
 const MAX_CHARS = 18000
 const MAX_LINES = 320
 const MAX_SUGGESTIONS = 12
-// A cue on its own is insufficient. Reject uncertain, reversed or non-cash
+// A cue on its own is insufficient. Reject uncertain, reversed or unrelated
 // statements before looking for an amount. This is deliberately English-only.
 const blocked = [
-  /\b(?:initiat\w*|process\w*|pending|request\w*|expect\w*|estimat\w*|await\w*|scheduled|proposed|provisional|attempted|conditional|in progress|on hold|waiting|subject to|due|within|soon|delayed)\b/i,
-  /\b(?:revers\w*|declin\w*|cancel\w*|failed|denied|rejected|unsuccessful|disputed|void\w*|chargeback|expired|refused|under review|unconfirmed|without|unpaid|not|no(?!\.\s*[:#]?\s*[a-z0-9_-]*\d)|never|cannot|yet)\b|n['’]t\b/i,
+  /\b(?:initiat\w*|process(?:ed|ing|es)?(?! fee)|pending|request\w*|expect\w*|estimat\w*|await\w*|scheduled|proposed|provisional|attempted|conditional|in progress|on hold|waiting|subject to|due|within|soon|delayed)\b/i,
+  /\b(?:unposted|revers\w*|declin\w*|cancel\w*|failed|denied|rejected|unsuccessful|disputed|void\w*|chargeback|expired|refused|under review|unconfirmed|without|unpaid|not|no(?!\.?\s*[:#]?\s*[a-z0-9_-]*\d)|never|cannot|yet)\b|n['’]t\b/i,
   /\b(?:if|once|unless|might|may(?![ ,]+\d{4}\b)|could|should|can|would|will(?! refund\b)|to be|possible|offered?|provided|up to|about|around|approx\w*|please confirm|please approve|kindly|whether)\b|\?/i,
-  /\b(?:debit\w*|voucher|coupon|cashback|gift|wallet|store credit|invoice|purchase|paid|balance|fee|deduct\w*|points|reward\w*|partial approval)\b/i,
+  /\b(?:debit\w*|coupon|cashback|gift|wallet|store account|loyalty|promo(?:tional)?|invoice|purchase|paid|balance|points|reward\w*|partial approval|credit card payment|bill payment|salary|interest|loan|limit|cash back|credit note|charge\s?back|cash withdrawal|outstanding|held|on its way|in transit|dispatched|sent|recalled|returned|credited back to merchant|by mistake|in error|incorrectly|erroneous|erroneously|unsettled|under verification|unverified|unsure|due for|going to be)\b/i,
   /\b(?:USD|EUR|GBP|CAD|AUD|JPY|CHF|AED|NZD|CNY|HKD|SGD|PKR|BDT|INR equivalent)\b|[$€£¥₽₩]/i,
 ]
 const confirmed = /\b(?:(?:confirm(?:ed)?|approv(?:e|ed)|promis(?:e|ed)|agree(?:d)? to)\s+(?:(?:a|the|your|full|partial)\s+){0,2}refund|refund\b.{0,52}\b(?:confirmed|approved|promised)|will refund)\b/i
-const posted = /\b(?:credit\b.{0,50}\bposted|posted (?:bank )?credit|credited|refund\b.{0,50}\bposted)\b/i
+const posted = /\b(?:credit\b.{0,50}\bposted|posted (?:bank )?credit|credited|refund\b.{0,50}\b(?:posted|received|deposited))\b/i
+const store = /\b(?:store[ -]credit|voucher)\b/i
+const fee = /\b(?:fees?|deduct\w*|restocking|charges?|withheld)\b/i
+
+function classify(text: string): Kind | undefined {
+  if (store.test(text)) {
+    if (!fee.test(text) && !/\b(?:posted|charged|cash|bank|upi|card)\b/i.test(text) && !confirmed.test(text) && /\b(?:issued|granted|credited|added)\b/i.test(text)) return 'store'
+    return
+  }
+  if (fee.test(text) || /\bcharged\b/i.test(text)) {
+    if (!posted.test(text) && !confirmed.test(text) &&
+        /\b(?:deducted|deduction|(?:return|restocking|cancellation|shipping|processing) fee)\b/i.test(text)) return 'fee'
+    return
+  }
+  if (/\b(?:refund (?:claim|form|advice|application|instruction|notification|notice|email|message|confirmation|receipt)|split|less|minus|net of|after subtracting|offset|installments?|instalments?|adjustment|exchange|discount|payment received|refund request)\b/i.test(text)) return
+  const promise = confirmed.test(text)
+  const credit = posted.test(text)
+  if (promise !== credit) return promise ? 'promise' : 'refund'
+}
 const currency = /₹|\b(?:INR|Rs\.?)(?=\s|\d)/gi
 const control = /[\x00-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufffd]/
 const months = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec']
@@ -72,9 +94,11 @@ function ordersIn(text: string) {
   return [...text.matchAll(/\border(?:\s+(?:ID|number|no\.?))?[\s:#-]+([a-z0-9](?:[a-z0-9_/-]|\.(?=[a-z0-9])){0,51})(?=[\s,;:|]|\.?(?:\s|$))/gi)].map(m => m[1])
 }
 
-function transferIn(text: string) {
-  const refs = [...text.matchAll(/\b(?:ref(?:erence)?|utr|transaction id|txn id)[\s:#.]+([a-z0-9](?:[a-z0-9_/-]|\.(?=[a-z0-9])){1,63})(?=[\s,;:|]|\.?(?:\s|$))/gi)]
-  if (refs.length !== 1 || !/\d/.test(refs[0][1])) return
+function transferIn(text: string, order: string) {
+  const refs = [...text.matchAll(/\b(?:(?:txn|transaction) (?:id|ref(?:erence)?)|ref(?:erence)?|utr|rrn)(?: (?:no\.?|number|id))?[\s:#.]+([a-z0-9](?:[a-z0-9_/-]|\.(?=[a-z0-9])){1,63})(?=[\s,;:|]|\.?(?:\s|$))/gi)]
+  if (refs.length !== 1 || !/\d/.test(refs[0][1]) || unusableReference(refs[0][1], order)) return
+  const tail = text.slice(refs[0].index! + refs[0][0].length)
+  if (/^\s+\d/.test(tail)) return
   return refs[0][1]
 }
 
@@ -86,21 +110,24 @@ function destinations(text: string) {
   return found
 }
 
-export function suggest(lines: string[], page: number, order: string, destination: Destination): Reading {
+export function suggest(lines: string[], page: number, order: string, destination: Destination, bounds: (Bounds | undefined)[] = []): Reading {
   const suggestions: Suggestion[] = []
   const scope = new Set(lines.flatMap(ordersIn).map(s => s.toUpperCase()))
   // A channel beside a different amount must never decide this row's destination.
   const pageDestinations = lines.filter(line => !line.match(currency)).flatMap(destinations)
   const messages = new Set<string>()
   if (!lines.length) messages.add('No selectable text on this page. Use manual entry for scans.')
-  for (const [i, excerpt] of lines.entries()) {
-    if (excerpt.length > 280 || control.test(excerpt) || blocked.some(rule => rule.test(excerpt))) continue
-    const promise = confirmed.test(excerpt)
-    const credit = posted.test(excerpt)
-    if (promise === credit) continue // Both cues or neither cue are ambiguous.
-    const paise = moneyIn(excerpt)
-    if (!paise) continue
-    const channels = destinations(excerpt)
+  for (const {text, excerpt, bounds: box, line, layout} of candidates(lines, bounds)) {
+    if (excerpt.length > 280 || control.test(text) || blocked.some(rule => rule.test(text))) continue
+    const type = classify(text)
+    const paise = moneyIn(text)
+    if (!type || !paise) {
+      if ((store.test(text) || fee.test(text)) && text.match(currency)) {
+        messages.add('Check mixed amounts manually. Record store credit and deductions separately.')
+      }
+      continue
+    }
+    const channels = destinations(text)
     if ((channels.length ? channels : pageDestinations).some(d => d !== destination)) {
       messages.add('Skipped a different or unclear refund destination. Check the original record.')
       continue
@@ -116,8 +143,8 @@ export function suggest(lines: string[], page: number, order: string, destinatio
       break
     }
     suggestions.push({
-      type: promise ? 'promise' : 'refund', page, line: i + 1, excerpt, paise,
-      date: dateIn(excerpt), reference: promise ? undefined : transferIn(excerpt), order: stated,
+      type, page, line, excerpt, paise, bounds: box, layout,
+      date: dateIn(text), reference: type === 'refund' ? transferIn(text, order) : undefined, order: stated,
     })
   }
   if (lines.length && !suggestions.length && !messages.size) {
@@ -155,7 +182,8 @@ export async function readPage(sheet: PDFPageProxy, order: string, destination: 
     row = ''
     previous = undefined
   }
-  const cancel = () => { void reader.cancel().catch(() => {}) }
+  // PDF.js requires an Error reason to mark an interrupted stream closed.
+  const cancel = () => reader.cancel(new Error('Stopped reading this PDF page.')).catch(() => {})
   signal.addEventListener('abort', cancel, { once: true })
   try {
     while (true) {
@@ -165,7 +193,9 @@ export async function readPage(sheet: PDFPageProxy, order: string, destination: 
       for (const part of chunk.value.items) {
         if (++items > MAX_ITEMS || lines.length >= MAX_LINES ||
             ('str' in part && (chars += part.str.length) > MAX_CHARS)) {
-          cancel()
+          // A worker that already sent its last chunk may never acknowledge
+          // cancellation. The preview owner destroys it in its finally block.
+          void cancel()
           return {lines: [], suggestions: [], message: 'This page exceeds the text limit. Use manual entry.'}
         }
         if (!('str' in part)) continue
@@ -185,9 +215,7 @@ export async function readPage(sheet: PDFPageProxy, order: string, destination: 
     }
     flush()
     signal.throwIfAborted()
-    const reading = suggest(lines, sheet.pageNumber, order, destination)
-    for (const s of reading.suggestions) s.bounds = bounds[s.line - 1]
-    return reading
+    return suggest(lines, sheet.pageNumber, order, destination, bounds)
   } catch {
     signal.throwIfAborted()
     return {lines: [], suggestions: [], message: 'Text unavailable. Check the preview and use manual entry.'}

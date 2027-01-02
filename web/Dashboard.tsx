@@ -59,7 +59,7 @@ export function Dashboard({ rows, create, demo }: { rows: ManualCase[]; create: 
           value={query} onChange={e => setQuery(e.target.value)}/></label>
         <label><SlidersHorizontal/>
           <select aria-label="Filter by status" value={filter} onChange={e => setFilter(e.target.value)}>
-            {['All statuses','Decision needed','Needs evidence','To review','Matched','Closed'].map(f => <option key={f}>{f}</option>)}
+            {['All statuses','Decision needed','Needs evidence','To review','Matched','No cash due','Closed'].map(f => <option key={f}>{f}</option>)}
           </select>
         </label>
       </div>
@@ -71,7 +71,7 @@ export function Dashboard({ rows, create, demo }: { rows: ManualCase[]; create: 
             <div><b>{item.title}</b><small>{item.seller} · #{item.order}</small></div>
           </div>
           <span className="state" data-state={status}>{status === 'Matched' && <Check/>}{status}</span>
-          <b>{result ? money(result.difference) + (result.difference < 0 ? ' extra' : '') : 'Unknown'}</b>
+          <b>{status === 'No cash due' ? '—' : result ? money(result.difference) + (result.difference < 0 ? ' extra' : '') : 'Unknown'}</b>
           <time>{new Date(item.updated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</time>
           <ChevronRight/>
         </a>

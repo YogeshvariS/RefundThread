@@ -1,3 +1,4 @@
+import { applies, description, kinds } from './settlement'
 import { useState } from 'react'
 import {
   ArrowDownLeft, ArrowUpRight, Box, Camera, Check, ChevronDown, ChevronRight, CircleCheck,
@@ -33,6 +34,10 @@ export function Overview({ data, inspect }: View) {
     Math.min(totals.difference > 0 ? 99 : 100, Math.round(100 * totals.received / totals.promised)))
   function metric(label: string, value: number | undefined, entries: Entry[], link?: string) {
     const sources = ids(entries)
+    const decision = data.split?.decision
+    if (decision && entries.some(e => e.type === 'promise')) {
+      sources.push(...data.split!.rows.filter(row => applies(decision.choices[row.id])).map(row => row.id))
+    }
     return <div className="metric">
       <span>{label}</span>
       {value === undefined || !sources.length ? <strong className="unknown">Unknown</strong> :
@@ -45,12 +50,14 @@ export function Overview({ data, inspect }: View) {
   return <section aria-label="Refund overview" className="summary">
     <Waves/>
     <div className="math">
-      {metric('Promised', promises.length === 1 ? promises[0].paise : undefined, promises)}
+      {metric(data.split ? 'Cash expected' : 'Promised', data.split ? data.split.cash : promises.length === 1 ? promises[0].paise : undefined, promises)}
+      {data.split?.cash === 0 ? <span>Check store credit and deductions below.</span> : <>
       <span className="operator"><Minus/></span>
       {metric('Received', totals?.received, credits)}
       <span className="operator">{totals && totals.difference < 0 ? <ChevronRight/> : <Equal/>}</span>
-      {metric(totals?.difference === 0 ? 'Settled' : totals && totals.difference < 0 ? 'Extra received' : 'To clarify',
+      {metric(totals?.difference === 0 ? data.split ? 'Cash matched' : 'Settled' : totals && totals.difference < 0 ? 'Extra received' : 'To clarify',
         totals ? Math.abs(totals.difference) : undefined, [...promises, ...credits], 'View sources')}
+      </>}
     </div>
     <div className="progress">
       {percent !== null ? <>
@@ -59,8 +66,8 @@ export function Overview({ data, inspect }: View) {
             <circle cx="42" cy="42" r="37" pathLength="100" strokeDasharray={Math.min(percent, 100) + ' 100'}/></svg>
           <b>{percent > 100 ? '100+' : percent}%</b>
         </div>
-        <span>of refund<br/>received</span>
-      </> : <><Timer/><span>{issues.length ? 'Review needed' : 'Missing proof'}</span></>}
+        <span>of {data.split ? 'cash' : 'refund'}<br/>received</span>
+      </> : <><Timer/><span>{data.split?.cash === 0 ? 'No cash due' : issues.length ? 'Review needed' : 'Missing proof'}</span></>}
     </div>
   </section>
 }
@@ -80,9 +87,11 @@ export function Thread({ data, inspect, attachments }: View & { attachments?: Re
   const rows: { source: Source; entry?: Entry }[] = data.events.map(entry =>
     ({ source: byId.get(entry.citations[0].sourceId)!, entry }))
   rows.push(...data.sources.filter(s => s.id in contexts).map(source => ({ source })))
+  const terms = new Map(data.split?.rows.map(row => [row.id,row]))
+  rows.push(...Array.from(terms.keys(), id => ({ source: byId.get(id)! })))
   rows.sort((a, b) => b.source.date.localeCompare(a.source.date))
   const visible = rows.filter(r => filter === 'all' ||
-    (filter === 'refunds' ? r.entry?.type === 'refund' || r.entry?.type === 'promise' : r.entry?.status === 'pending'))
+    (filter === 'refunds' ? terms.has(r.source.id) || r.entry?.type === 'refund' || r.entry?.type === 'promise' : r.entry?.status === 'pending'))
   return <section className="card thread">
     <div className="card-head"><h2><GitPullRequest/>Evidence thread</h2>
       <label className="filter">
@@ -92,7 +101,8 @@ export function Thread({ data, inspect, attachments }: View & { attachments?: Re
       </label>
     </div>
     <ol>{visible.map(({ source, entry }) => {
-      const [title, Icon] = entry ? events[entry.type] : contexts[source.id as keyof typeof contexts] || ['Record', Box]
+      const term = terms.get(source.id)
+      const [title, Icon] = term ? [kinds[term.type].label, Split] as const : entry ? events[entry.type] : contexts[source.id as keyof typeof contexts] || ['Record', Box]
       const sources = entry ? ids([entry]) : [source.id]
       return <li key={source.id}>
         <button className="event" onClick={() => inspect(sources)}>
@@ -101,7 +111,10 @@ export function Thread({ data, inspect, attachments }: View & { attachments?: Re
           <span className="event-body"><b>{title}{sources.some(id => attachments?.[id]) &&
             <Paperclip className="attachment-mark" aria-label="File attached" aria-hidden="false"/>}</b>
             <small>{source.label} <span className="source-tag">{sources.join(' + ')}</span></small></span>
-          <span className="event-value">{entry && <>
+          <span className="event-value">{term && <>{money(term.paise)}
+            <small className="term-tag">{description(term.type, data.split?.decision?.choices[term.id])}</small>
+            {source.corrected && <small>Buyer correction</small>}
+          </>}{entry && <>
             {money(entry.paise)}
             {multiple && entry.type === 'promise' && <small className={'decision-badge ' + (deciding ? 'undecided' : entry.status)}>
               {deciding ? 'Review' : entry.status === 'excluded' ? 'Alternative' : 'Selected'}
@@ -172,7 +185,8 @@ export function NextAction({ id, data, change, inspect, preview, setPreview }: A
 
 export function Draft({ data, inspect, output, copied, order }: View & { output: (copy: boolean) => void; copied: boolean; order?: string }) {
   const draft = followUp(data, order)
-  const corrected = order && data.events.some(e => e.status === 'confirmed' && isAdjusted(data, e))
+  const corrected = order && (data.events.some(e => e.status === 'confirmed' && isAdjusted(data, e)) ||
+    data.split?.rows.some(r => sourceIndex(data).get(r.id)?.corrected))
   return <section className="card draft">
     <h2><MessageCircle/>Follow-up message</h2>
     {order && <small>Based on your confirmed records. Check before sharing.</small>}

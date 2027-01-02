@@ -40,7 +40,16 @@ Use one INR order and one refund destination per case. An attached record or pur
 4. Open the saved promise, choose **View file**, then **Find another record in this PDF**. Check the first ₹3,999 posting, enter 15 December 2026, verify A15 and confirm. The difference is ₹1,000. The second A15 line is the same posting. Review and link it once to keep both citations.
 5. Select the citations to reopen the supporting page and excerpt. A confirmed correction updates the calculation. If it changes a suggested amount, date or transfer reference, the app pauses sharing. Check the document and use the matching value, or remove the incorrect record and enter the correct evidence separately.
 
-The reader looks for explicit English INR promises and posted credits with selectable text. Ambiguous dates and missing references need buyer input. Scans, unsupported layouts and unclear wording may require manual entry. Confirming saves the **whole PDF**, including other pages and metadata, plus the selected excerpt. Use only fictional documents.
+The reader looks for explicit English INR promises, posted credits, store credits and deductions in selectable text. It handles individual lines, some wrapped statements and aligned tables with recognizable headings. A row highlight can include a balance. Verify the actual amount column. Ambiguous dates and missing references need buyer input. Scans, unsupported layouts and unclear wording may require manual entry. Confirming saves the **whole PDF**, including other pages and metadata, plus the selected excerpt. Use only fictional documents.
+
+### Check a mixed refund
+
+Start with the fictional KEY-71 order in step 1 of [Create a case](#create-a-case). Skip the manual examples in steps 2 and 3. Use a fresh browser profile if this order is already saved.
+
+1. Choose **Read a PDF** and open the [practice refund](output/pdf/mixed-refund.pdf). Check the wrapped ₹3,200 promise and enter 12 December 2026 from the seller agreement. Confirm it.
+2. Reopen the same PDF for each remaining suggestion. Confirm the ₹500 store credit, ₹100 deduction and ₹2,200 posted credit. Check TX-35. Leave out the pending and reversed rows. For evidence without a readable PDF, use **Add store credit** or **Add deduction** and record the source location.
+3. Select **Review terms**. Choose the agreed, issued split and the agreed fee. Explain how the agreement supports both choices. Confirm to see **₹2,600 cash expected, ₹2,200 received and ₹400 to clarify**. Follow the citations back to the page.
+4. Try **Revisit terms**. If a fee was already reflected in the quote, leave cash unchanged for that item. An unrelated voucher or unagreed fee also leaves cash unchanged. When a voucher is agreed but still outstanding, choose **awaiting issue** so the follow-up asks about it separately.
 
 ### Explore the fictional demos
 
@@ -53,7 +62,7 @@ The text download and clipboard are user-controlled copies. They survive deletin
 
 ### Verify locally
 
-Run `npm run check` with Google Chrome installed. It runs Node tests, type-checks, builds, then runs [manual case checks](e2e/manual.spec.ts), [PDF checks](e2e/pdf.spec.ts) and [demo checks](e2e/trial.spec.ts) against development and production on loopback ports 5186 and 4186. The tests use new browser contexts. The [browser trial](codex-evidence/02-browser-trial.md), [manual case record](codex-evidence/03-manual-cases.md) and [evidence review](codex-evidence/04-evidence-review.md) describe coverage and open risks. See the [PDF suggestions report](codex-evidence/05-pdf-suggestions.md) for extraction limits and checks.
+Run `npm run check` with Google Chrome installed. It runs Node tests, type-checks, builds, then runs [manual case checks](e2e/manual.spec.ts), [PDF checks](e2e/pdf.spec.ts), [mixed refund checks](e2e/mixed.spec.ts) and [demo checks](e2e/trial.spec.ts) against development and production on loopback ports 5186 and 4186. The tests use new browser contexts. The [browser trial](codex-evidence/02-browser-trial.md), [manual case record](codex-evidence/03-manual-cases.md) and [evidence review](codex-evidence/04-evidence-review.md) describe coverage and open risks. See the [PDF suggestions report](codex-evidence/05-pdf-suggestions.md) for extraction limits and checks.
 
 ## Run the local examples
 

@@ -4,6 +4,7 @@ import {
   Trash2, Undo2,
 } from 'lucide-react'
 import { caseStore, type Upload } from './case-store'
+import { BreakdownCard, ReviewTerms } from './Terms'
 import { Checklist, PromiseDecision } from './Checklist'
 import { FilePanel } from './FilePanel'
 import './evidence.css'
@@ -17,7 +18,7 @@ import { Draft, Overview, Thread } from './Thread'
 import { outputMessage } from './output'
 
 type Dialog = 'New case' | 'Edit case' | 'Add promise' | 'Add credit' | 'Edit record' |
-  'Read a PDF' | 'Source details' | 'Choose promise' | 'Source file' | 'Delete case' | 'Quick guide' | 'Demo cases'
+  'Add store credit' | 'Add deduction' | 'Review terms' | 'Read a PDF' | 'Source details' | 'Choose promise' | 'Source file' | 'Delete case' | 'Quick guide' | 'Demo cases'
 
 export function ManualWorkspace({ id }: { id?: string }) {
   const [rows, setRows] = useState<ManualCase[]>([])
@@ -154,10 +155,13 @@ export function ManualWorkspace({ id }: { id?: string }) {
             <div className="columns">
               <Thread data={data} inspect={inspect} attachments={item.files}/>
               <div className="sidebar">
+                {data.split && <BreakdownCard split={data.split} inspect={inspect}
+                  review={item.closed ? undefined : () => open('Review terms')}/>}
                 {item.closed ? <section className="card action"><h2><CircleCheck/>Case closed</h2>
                   <p>Reopen the case to change its records. Closing a case does not confirm a payment.</p></section> :
                   <Checklist item={item} result={result!} inspect={inspect}
                     readPdf={() => { setFileId(''); open('Read a PDF') }}
+                    store={() => open('Add store credit')} fee={() => open('Add deduction')}
                     addPromise={() => open('Add promise')} addCredit={() => open('Add credit')}
                     decide={() => open('Choose promise')}/>}
                 <Draft data={data} inspect={inspect} order={item.order} output={output} copied={copied}/>
@@ -172,6 +176,9 @@ export function ManualWorkspace({ id }: { id?: string }) {
       <div className="manual-dialog" inert={busy} aria-busy={busy}>
         {alert}
         {(modal === 'New case' || modal === 'Edit case') && <OrderForm item={item} {...formActions}/>}
+        {item && modal === 'Review terms' && <ReviewTerms item={item} {...formActions}/>}
+        {item && (modal === 'Add store credit' || modal === 'Add deduction') &&
+          <ProofForm {...formActions} item={item} type={modal === 'Add deduction' ? 'fee' : 'store'}/>}
         {item && (modal === 'Add credit' || modal === 'Add promise' || modal === 'Edit record') &&
           <ProofForm {...formActions} item={item} before={editing} type={editing?.type ?? (modal === 'Add credit' ? 'refund' : 'promise')}/>}
         {item && modal === 'Choose promise' && <PromiseDecision {...formActions} item={item}/>}
@@ -196,7 +203,7 @@ export function ManualWorkspace({ id }: { id?: string }) {
           <h3>1. Create one case per order</h3>
           <p>Enter the purchase details and choose where the refund should arrive. Use fictional examples and omit sensitive data. The prototype saves each confirmed change locally.</p>
           <h3>2. Check each record</h3>
-          <p>Enter the promised amount separately from the purchase price. Add posted credits with distinct transaction references. Leave initiations out. Keep alternate promises and choose which applies. If references repeat, compare the sources before linking one posting. Open an event to attach a fictional image or PDF. Files stay local. Choose Read a PDF on the checklist to check a suggested promise or credit. Compare the page, fill missing fields, review and confirm. Scans require manual entry. A correction that differs from the PDF pauses sharing.</p>
+          <p>Enter the promised amount separately from the purchase price. Add posted credits with distinct transaction references. Leave initiations out. Add store credits and deductions separately. Review terms and explain any agreed split. A fee already reflected in the promise should never be deducted again. Keep alternate promises and choose which applies. If references repeat, compare the sources before linking one posting. Open an event to attach a fictional image or PDF. Files stay local. Choose Read a PDF on the checklist to check a suggested amount and its source. Compare the page, fill missing fields, review and confirm. Scans require manual entry. A correction that differs from the PDF pauses sharing.</p>
           <h3>3. Review the follow-up</h3>
           <p>Amounts reflect what you entered. Check linked sources before copying or downloading. Nothing is sent automatically.</p>
           <h3>4. Manage local data</h3>

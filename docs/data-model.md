@@ -39,6 +39,19 @@ On confirmation the [record](../web/manual.ts) retains the proposal and a local 
 
 The [case store](../web/case-store.ts) stores shared PDF bytes under the order ID and document fingerprint. A manual attachment keeps its existing source key. Removing an excerpt releases its original only after the last link in that order is gone.
 
+## Refund terms · Day 10
+
+The version 1 manual case can also contain store credit (S) and deduction (D) records. Each has an amount in paise, date, case ID context and evidence location. Neither enters the bank payment list. Optional `terms` binds the selected promise ID to a choice per term ID and a reason. Existing cases with no terms retain the original comparison.
+
+| Choice | Effect on cash expected |
+| --- | --- |
+| Agreed split issued, or agreed deduction | Subtract once from the original promise. |
+| Agreed split awaiting issue | Subtract once and ask for confirmation of issuance. |
+| Already reflected | Keep the quoted amount intact. |
+| Separate credit or unagreed fee | Keep the quoted amount intact and ask for clarification. |
+
+[Settlement](../web/settlement.ts) rejects incomplete decisions, sums above the promise and a zero-cash decision alongside posted money. Adding, changing or removing a term or promise invalidates the prior decision. Changing the selected promise also requires a fresh review. A positive cash obligation without posting evidence leaves the difference unknown.
+
 ## Worked example
 
 A1 and A4 are distinct sources for transfer A15. After review there is one refund event with two citations. Its event ID is independent of both document IDs and the bank reference. A3 is the promise. The input references for the displayed subtraction lead back to A3 and A1/A4. See the [original synthetic records](research/buyer-cards.md).

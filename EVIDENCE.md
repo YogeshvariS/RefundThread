@@ -94,3 +94,9 @@
 - Confirmed GitHub main at [615abe0](https://github.com/YogeshvariS/RefundThread/commit/615abe06269f10f0616747621eecd6b608704e5e). Continued the existing local PDF draft. The [walkthrough](README.md#read-a-digital-pdf) demonstrates line highlights and explicit buyer confirmation using fictional material.
 - [Day 9 report](codex-evidence/05-pdf-suggestions.md) covers correction, cancellation, stale saves, linked sources and fallback. [New tests](e2e/pdf.spec.ts) exercise document parsing and both builds. After the fixes, all 30 Node tests and 58 Playwright checks passed with zero failures. Type-checking and the production build passed.
 - The owner is handling buyer validation separately. No deployment, submission or buyer contact.
+
+## 2 January 2027 · Day 10 milestone · mixed refund review
+
+- Added [reviewed refund terms](web/settlement.ts), [structured PDF layouts](web/pdf-layout.ts) and [payment checks](web/payment.ts). A [fictional practice case](README.md#check-a-mixed-refund) produces ₹2,600 cash expected, ₹2,200 posted and ₹400 to clarify.
+- The [Day 10 report](codex-evidence/06-mixed-refunds.md) records a merged balance and reference, cancellation problems and a corrected test expectation. The final `npm run check` passed all 30 Node tests, type-checking, the production build and all 74 Playwright checks.
+- GitHub main verified at Day 9. Day 10 remains local. No buyer contact, submission or deployment.

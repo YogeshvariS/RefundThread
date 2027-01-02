@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowRight, Check, FileText, LockKeyhole, Paperclip, Pencil, Trash2 } from 'lucide-react'
+import { kinds } from './settlement'
 import { Excerpt, excerptLocation, type PdfSource } from './PdfSuggestions'
 import { decimal, money, parseAmount } from './model'
 import {
@@ -75,7 +76,8 @@ export function ProofForm({ item, type, before, source, save, fail, cancel }: Pr
   const [review, setReview] = useState<Proof>()
   const [duplicate, setDuplicate] = useState<{ original: Proof; candidate: Proof }>()
   const credit = type === 'refund'
-  const word = credit ? 'credit' : 'promise'
+  const { name: word, prefix, label } = kinds[type]
+  const term = type === 'store' || type === 'fee'
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -83,9 +85,9 @@ export function ProofForm({ item, type, before, source, save, fail, cancel }: Pr
     setDuplicate(undefined)
     try {
       const proof: Proof = {
-        id: before?.id ?? (credit ? 'C' : 'P') + item.next,
+        id: before?.id ?? prefix + item.next,
         type, currency: 'INR', order: text(fields, 'order'),
-        destination: text(fields, 'destination') as Destination,
+        destination: term ? item.destination : text(fields, 'destination') as Destination,
         paise: parseAmount(text(fields, 'amount')), date: text(fields, 'date'),
         label: text(fields, 'label'), location: text(fields, 'location'),
         note: text(fields, 'note'), reference: text(fields, 'reference'),
@@ -110,14 +112,15 @@ export function ProofForm({ item, type, before, source, save, fail, cancel }: Pr
   return <>
     <form autoComplete="off" className="case-form" onSubmit={submit} hidden={Boolean(review)} onInput={() => { setDuplicate(undefined); fail(null) }}>
       {pdf && <Excerpt pdf={pdf}/>}
-      <p>{credit ? 'Enter only money posted to the selected destination. An initiation or a voucher does not count.' :
+      <p>{term ? 'Keep this item separate from posted cash. Review the terms after saving to decide whether it changes the cash expected.' :
+        credit ? 'Enter only money posted to the selected destination. An initiation or a voucher does not count.' :
         'Use the amount the seller agreed to refund. The purchase price can be different.'}</p>
       <div className="fields">
-        <Amount label={credit ? 'Credit amount' : 'Promised amount'} value={before?.paise ?? source?.paise}/>
-        <label>{credit ? 'Posting date' : 'Promise date'}<input name="date" required type="date"
+        <Amount label={term ? label : credit ? 'Credit amount' : 'Promised amount'} value={before?.paise ?? source?.paise}/>
+        <label>{term ? 'Record date' : credit ? 'Posting date' : 'Promise date'}<input name="date" required type="date"
           defaultValue={before?.date ?? source?.date} min={item.purchased} max={today()}/></label>
         <label>Order ID<input name="order" required maxLength={52} defaultValue={before?.order ?? item.order}/></label>
-        <DestinationField value={before?.destination ?? item.destination}/>
+        {!term && <DestinationField value={before?.destination ?? item.destination}/> }
       </div>
       {credit && <label>Transaction reference<input name="reference" required maxLength={64}
         placeholder="Reference on the posted credit" defaultValue={before?.reference ?? source?.reference}/></label>}
@@ -157,7 +160,7 @@ export function ProofForm({ item, type, before, source, save, fail, cancel }: Pr
         {pdfCorrection(review) && <p className="correction">The comparison will use your correction. Sharing will pause while the amount, date or reference differs from this excerpt.</p>}
         <label className="pdf-confirm">
           <input type="checkbox" checked={checked} onChange={e => setChecked(e.target.checked)}/>
-          <span>I checked the PDF page, order, destination and {credit ? 'posted payment' : 'seller promise'}. Save this record with its source.</span>
+          <span>I checked the PDF page, order, destination and {term ? word : credit ? 'posted payment' : 'seller promise'}. Save this record with its source.</span>
         </label>
       </>}
       {type === 'promise' && item.records.some(p => p.type === 'promise' && p.id !== before?.id) &&
@@ -177,10 +180,10 @@ export function ProofDetails({ proof }: { proof: Proof }) {
     <b><FileText/>{proof.label}<span className="source-tag">{proof.id}</span></b>
     {proof.pdf ? <Excerpt pdf={proof.pdf} proof={proof}/> : <small>{proof.location} · Entered manually</small>}
     <dl className="proof-list">
-      <div><dt>{proof.type === 'promise' ? 'Promised' : 'Posted'}</dt><dd>{money(proof.paise)}</dd></div>
+      <div><dt>{kinds[proof.type].label}</dt><dd>{money(proof.paise)}</dd></div>
       <div><dt>Date</dt><dd>{proof.date}</dd></div>
       <div><dt>Order ID</dt><dd>{proof.order}</dd></div>
-      <div><dt>Destination</dt><dd>{proof.destination}</dd></div>
+      {(proof.type === 'promise' || proof.type === 'refund') && <div><dt>Destination</dt><dd>{proof.destination}</dd></div>}
       {proof.reference && <div><dt>Reference</dt><dd>{proof.reference}</dd></div>}
     </dl>
     {proof.note && <blockquote>{proof.note}</blockquote>}

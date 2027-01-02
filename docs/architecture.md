@@ -42,6 +42,14 @@ Line breaks, vertical changes and large horizontal gaps split text. An approxima
 
 A local SHA-256 fingerprint identifies byte-identical PDFs for shared storage within one case. It cannot verify a seller or payment. The reader reuses a selected blob and its fingerprint across page changes. The [store](../web/case-store.ts) keeps the entire PDF, confirmed record and excerpt in one transaction. It keeps the existing version 2 database compatible with manual attachments. A [source index](../web/model.ts) lets the thread and follow-up resolve citations without repeatedly scanning the source list.
 
+## Mixed refunds and structured PDFs
+
+The [layout reader](../web/pdf-layout.ts) groups nearby cells on a shared baseline within the bounded page. An explicit header identifies the amount column. Bare numbers require an INR or rupee heading. A recognized debit column must indicate zero or a dash. The balance remains in the visible excerpt. Only the eligible amount enters parsing. A short wrapped statement requires an aligned monetary continuation. The combined highlight points to the original amount line for saved identity. Separators in joined excerpts show the boundaries of extracted runs.
+
+[Payment checks](../web/payment.ts) reject common placeholders and order IDs on new or edited credits. The existing transfer comparison still checks repeats. Extracted fields remain suggestions. Review the page because layout, text order and status wording vary.
+
+The [case adapter](../web/manual.ts) keeps source amounts unchanged. The [browser review](../web/model.ts) uses the existing calculation for confirmed postings and the [reviewed split](../web/settlement.ts) for cash expected. Both feed the overview and the cited message. A missing terms decision blocks comparison and sharing. A source correction permits recalculation but pauses sharing. The browser keeps the reason separate from the seller message. No new dependency, service, database migration or CLI change is required.
+
 ## First implementation sequence
 
 1. Implemented the [Node demo](../demo.js) and [case tests](../tests/review-case.test.js) for A, B and C. They exercise conflicts and corrections without UI or storage. The original CLI remains runnable.

@@ -1,4 +1,5 @@
 import { ArrowRight, FileSearch, FileText } from 'lucide-react'
+import { kinds } from './settlement'
 import { money } from './model'
 import { pdfCorrection, type ManualCase, type Proof } from './manual'
 import type { Reading } from './pdf-text'
@@ -6,7 +7,7 @@ import type { Reading } from './pdf-text'
 export type PdfSource = NonNullable<Proof['pdf']>
 
 export function excerptLocation(pdf: PdfSource) {
-  return 'Page ' + pdf.page + ' · Text line ' + pdf.line
+  return 'Page ' + pdf.page + ' · Text line ' + pdf.line + (pdf.layout ? ' · ' + pdf.layout : '')
 }
 
 export function Excerpt({ pdf, proof }: { pdf: PdfSource; proof?: Proof }) {
@@ -39,12 +40,13 @@ export function Suggestions({ reading, documentId, item, choose, activeLine, loc
     {message && <p role="status">{message}</p>}
     {suggestions.map(s => {
       const saved = used.get(s.page + '/' + s.line)
-      const label = s.type === 'promise' ? 'Seller promise' : 'Posted credit'
+      const {label, name} = kinds[s.type]
       return <div className="suggestion" key={s.line} data-current={activeLine === s.line}>
         <div><b>{label}</b><strong>{money(s.paise)}</strong></div>
         {s.bounds ? <button className="line-link" aria-pressed={activeLine === s.line}
           onClick={() => locate({ ...s, documentId })}><FileText/>Page {s.page} · Show line {s.line}</button> :
           <small>Page {s.page} · Text line {s.line}</small>}
+        {s.layout && <small>{s.layout} · Check all fields against the page</small>}
         <blockquote>{s.excerpt}</blockquote>
         <div className="pdf-fields">
           <span>{s.date || 'Date needed'}</span>
@@ -53,7 +55,7 @@ export function Suggestions({ reading, documentId, item, choose, activeLine, loc
         </div>
         {saved ? <b className="saved-pdf">Already saved as {saved}</b> :
           <button className="outline" onClick={() => choose({ ...s, documentId })}>
-            {s.type === 'promise' ? 'Check promise' : 'Check credit'}<ArrowRight/>
+            Check {name}<ArrowRight/>
           </button>}
       </div>
     })}

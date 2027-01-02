@@ -267,6 +267,8 @@ test('an older tab cannot confirm a suggestion against a changed order or leave 
 test('a dense page discards partial suggestions and a new file fully replaces the reading', async ({page}) => {
   await page.goto('/')
   await order(page)
+  const errors: string[] = []
+  page.on('pageerror', e => errors.push(e.message))
   const dense = await digital(page, '<p>Refund confirmed INR 640</p><div style="font:4px/5px monospace">' +
     ('S'.repeat(150) + '<br>').repeat(128) + '</div>')
   await read(page,dense)
@@ -280,5 +282,6 @@ test('a dense page discards partial suggestions and a new file fully replaces th
   await expect(field(page,'amount')).toHaveValue('800.00')
   await button(page,'Back to PDF').click()
   await expect(suggestions(page)).not.toContainText('640')
+  expect(errors).toEqual([])
   expect(await filesInStore(page)).toBe(0)
 })
